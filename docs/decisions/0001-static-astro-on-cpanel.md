@@ -1,6 +1,6 @@
 # 0001. Website statis Astro di shared hosting cPanel
 
-- **Status:** Accepted
+- **Status:** Accepted; hosting superseded by [0014](0014-static-site-on-vps.md)
 - **Tanggal:** 2026-10-16
 
 ## Konteks

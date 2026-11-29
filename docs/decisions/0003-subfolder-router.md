@@ -1,6 +1,6 @@
 # 0003. Domain utama dilayani dari subfolder lewat `.htaccess` pengarah
 
-- **Status:** Accepted
+- **Status:** Superseded by [0014](0014-static-site-on-vps.md)
 - **Tanggal:** 2026-10-16
 
 ## Konteks

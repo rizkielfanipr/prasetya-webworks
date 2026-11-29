@@ -14,12 +14,12 @@ Isi secret tidak lengkap. Paste seluruh isi file private key, dari baris `-----B
 Hosting tidak menyediakan FTP. Deploy harus lewat SSH (sudah dipakai sekarang). Lihat [ADR 0002](decisions/0002-deploy-ssh-rsync.md).
 
 ### `Host key verification failed`
-Kunci SSH server berubah. Ambil yang baru dengan `ssh-keyscan -t ed25519 server.griv.co.id`, lalu perbarui baris `known_hosts` di `.github/workflows/deploy.yml`.
+Kunci SSH server berubah. Ambil yang baru dengan `ssh-keyscan -t ed25519 43.157.251.197`, lalu perbarui baris `known_hosts` di `.github/workflows/deploy.yml`.
 
 ## Server dan domain
 
-### AutoSSL gagal: *"… is unmanaged"*
-Nameserver domain belum mengarah ke `ns1/ns2.griv.co.id`, atau DNS belum menyebar. Ganti nameserver di registrar, tunggu beberapa saat, lalu AutoSSL akan berhasil di jadwal berikutnya (tombol *Run AutoSSL* tidak tersedia di paket ini).
+### Domain masih membuka halaman lama (misalnya *suspended*)
+DNS di jaringan Anda masih menyimpan jawaban lama. Banyak ISP mencegat semua permintaan DNS, termasuk ke 1.1.1.1, dan menjawab dari cache sampai TTL lama habis (record lama GRIV: 4 jam). Cek jawaban sebenarnya lewat DNS-over-HTTPS: `curl -s -H 'accept: application/dns-json' 'https://1.1.1.1/dns-query?name=prasetyawebworks.web.id&type=A'`. Sambil menunggu, aktifkan *Secure DNS* di browser.
 
 ### Browser menampilkan "Not Secure" padahal "Certificate is valid"
 Chrome masih mengingat pengecualian sertifikat lama (pernah klik *Proceed* waktu sertifikat masih self-signed). Tutup browser sepenuhnya, atau cek di tab incognito.

@@ -1,4 +1,4 @@
-name: Deploy to cPanel
+name: Deploy to the VPS
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 concurrency:
-  group: deploy-cpanel
+  group: deploy-vps
   cancel-in-progress: false
 
 jobs:
@@ -32,25 +32,27 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Upload to cPanel via SSH
+      # The key is locked to /var/www/sites/webworks on the server (rrsync): it can only write there, never run a command.
+      - name: Upload to the VPS via SSH
         env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+          VPS_SITES_SSH_KEY: ${{ secrets.VPS_SITES_SSH_KEY }}
         run: |
-          if [ -z "$SSH_PRIVATE_KEY" ]; then
-            echo "::error::Secret SSH_PRIVATE_KEY is missing or empty"
+          if [ -z "$VPS_SITES_SSH_KEY" ]; then
+            echo "::error::Secret VPS_SITES_SSH_KEY is missing or empty"
             exit 1
           fi
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
+          printf '%s\n' "$VPS_SITES_SSH_KEY" | tr -d '\r' > ~/.ssh/deploy_key
           chmod 600 ~/.ssh/deploy_key
           if ! ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null; then
-            echo "::error::SSH_PRIVATE_KEY is not a valid private key (copy the whole file, BEGIN to END lines)"
+            echo "::error::VPS_SITES_SSH_KEY is not a valid private key"
             exit 1
           fi
-          echo "server.griv.co.id ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC2d7PWQgD63Asf8MmFPp7ViTz3QGWHX1b+7l8hU/XCZ" > ~/.ssh/known_hosts
+          # SHA256:aSNVMPmEQzjYpISPr2iAyZ+0EFKOOt5cRdgBP5rq8d4
+          echo "43.157.251.197 ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIC9tI86UbZWvc5f46HXZrMCu5i7T789NhxNXR7Cc5tmC" > ~/.ssh/known_hosts
           if ! out=$(rsync -rlz --delete --chmod=D755,F644 \
             -e "ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=yes -o ConnectTimeout=30" \
-            dist/ prasetya@server.griv.co.id:public_html/prasetyawebworks.web.id/ 2>&1); then
+            dist/ sites@43.157.251.197:/ 2>&1); then
             echo "$out"
             echo "::error::rsync failed: $(echo "$out" | tail -3 | tr '\n' ' ')"
             exit 1

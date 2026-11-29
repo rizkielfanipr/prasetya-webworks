@@ -12,7 +12,7 @@ Website company profile dan katalog template untuk **Prasetya Webworks**, jasa p
 |---|---|
 | Website | [Astro](https://astro.build) 7 (output statis), TypeScript, CSS per komponen |
 | Ikon | Font Awesome Free (brands) |
-| Hosting | cPanel shared hosting (GRIV CLOUD), Apache |
+| Hosting | VPS Prasetya Platform (Nginx), lihat [ADR 0014](docs/decisions/0014-static-site-on-vps.md) |
 | CI/CD | GitHub Actions → build → rsync lewat SSH |
 | Live preview template | WordPress Multisite + Elementor (subdomain `preview.`) |
 

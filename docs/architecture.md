@@ -8,14 +8,13 @@ Developer ───────────────────────�
                                                   │ npm ci → validate (format, lint, types) → build
                                                   │ rsync via SSH
                                                   ▼
-                         server.griv.co.id (cPanel, Apache, user "prasetya")
-                         └─ public_html/
-                            ├─ .htaccess                       ← pengarah domain utama (dipasang manual)
-                            ├─ prasetyawebworks.web.id/        ← hasil build Astro (dist/)
-                            └─ preview.prasetyawebworks.web.id/← WordPress Multisite (live preview)
+                         VPS 43.157.251.197 (Nginx, user "sites", key dikunci rrsync)
+                         └─ /var/www/sites/
+                            ├─ webworks/                      ← hasil build Astro (dist/)
+                            └─ satamu/                        ← website Satamu (repo sendiri)
 
 Pengunjung ──► prasetyawebworks.web.id ─────────► website Astro (HTML statis)
-           └─► preview.prasetyawebworks.web.id ─► demo template WordPress (noindex)
+           └─► preview.prasetyawebworks.web.id ─► demo template WordPress (offline sejak GRIV di-suspend)
 ```
 
 - **Website utama** sepenuhnya statis: tidak ada server Node atau database. Semua halaman dibuat saat build.
