@@ -50,6 +50,7 @@ src/
 │   ├── ui/                       Komponen generik tanpa pengetahuan domain
 │   │   ├── CtaBanner.astro       Banner ajakan gelap (home #contact dan akhir katalog)
 │   │   ├── SectionIntro.astro    Judul section "judul <em>penekanan</em>" + deskripsi; layout `center`, `split` atau `stack`
+│   │   ├── PageHero.astro        Kepala halaman dalam (katalog, order): breadcrumb, eyebrow + ikon (slot `icon`), judul dengan stabilo, catatan kanan; `compact` untuk halaman tugas
 │   │   ├── FilterChips.astro     Deretan filter pill (mode link atau tombol)
 │   │   └── Pagination.astro      Navigasi halaman bernomor
 │   ├── home/                     Halaman home, satu file per section
