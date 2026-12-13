@@ -140,7 +140,7 @@ test('configuration and copy agree', () => {
 test('WhatsApp message lists only chosen add-ons, the total and custom requests', async () => {
 	const { orderMessage } = await import('./order-message.ts');
 	const names = content.id.orderOptions.addons;
-	const message = orderMessage(content.id.order.message, {
+	const order = {
 		site: 'Prasetya Webworks',
 		packageName: 'Paket Business',
 		templateName: 'Agenci',
@@ -155,17 +155,25 @@ test('WhatsApp message lists only chosen add-ons, the total and custom requests'
 				{ addonId: 'migration', quantity: 1 },
 			],
 		}),
-		addonName: (id) => names[id as keyof typeof names].name,
+		addonName: (id: string) => names[id as keyof typeof names].name,
 		perYear: '/tahun',
 		customer: { name: 'Budi', business: 'Kopi Budi', whatsapp: '6281234567890', email: 'budi@example.com', category: '', notes: '' },
-	});
-	assert.match(message, /^Halo Prasetya Webworks!\n\nSaya ingin melakukan pemesanan website\./);
+	};
+	const message = orderMessage(content.id.order.message, order);
+	assert.match(message, /^Halo \*Prasetya Webworks\*!\nSaya ingin memesan website/);
+	assert.match(message, /• Template: \*Agenci\* _\(#0001\)_/);
 	assert.match(
 		message,
-		/Paket Business: Rp499\.000\nUpgrade Domain \.com: Rp200\.000\nInstagram Feed: Rp50\.000\nTambahan email bisnis ×2: Rp50\.000\/tahun/,
+		/• Paket Business: Rp499\.000\n• Upgrade Domain \.com: Rp200\.000\n• Instagram Feed: Rp50\.000\n• Tambahan email bisnis ×2: Rp50\.000\/tahun/,
 	);
-	assert.match(message, /Total Tahun Pertama: Rp799\.000/);
-	assert.match(message, /\(belum termasuk total\)\n\n- Migrasi website/);
+	assert.match(message, /\*Total Tahun Pertama: Rp799\.000\*/);
+	assert.match(message, /_Belum termasuk total, mohon info penawarannya\._\n• Migrasi website/);
 	assert.doesNotMatch(message, /Live Chat|Google Analytics/);
-	assert.match(message, /Kategori Bisnis: -/);
+	// Empty optional fields are left out, not shown as "-".
+	assert.doesNotMatch(message, /Kategori|CATATAN/);
+	const withNotes = orderMessage(content.id.order.message, {
+		...order,
+		customer: { ...order.customer, notes: 'Warna hijau\n\n Logo baru ' },
+	});
+	assert.match(withNotes, /\*CATATAN\*\n_Warna hijau_\n_Logo baru_/);
 });

@@ -7,12 +7,13 @@ export interface MessageText {
 	detail: string;
 	package: string;
 	template: string;
-	templateId: string;
 	domain: string;
 	costs: string;
 	domainUpgrade: string;
 	total: string;
+	estimate: string;
 	custom: string;
+	customNote: string;
 	customer: string;
 	name: string;
 	business: string;
@@ -37,7 +38,13 @@ export interface MessageOrder {
 	customer: { name: string; business: string; whatsapp: string; email: string; category: string; notes: string };
 }
 
-/** Plain text that reads well in WhatsApp: headed blocks separated by blank lines, unselected add-ons left out. */
+const bold = (value: string) => `*${value}*`;
+const italic = (value: string) => `_${value}_`;
+
+/**
+ * WhatsApp-formatted text (*bold*, _italic_): headed blocks separated by blank lines.
+ * Unselected add-ons and empty optional fields are left out.
+ */
 export function orderMessage(text: MessageText, order: MessageOrder) {
 	const cost = (line: OrderPrice['lines'][number]) => {
 		const label =
@@ -46,34 +53,43 @@ export function orderMessage(text: MessageText, order: MessageOrder) {
 				: line.kind === 'domain'
 					? text.domainUpgrade.replace('{extension}', line.id)
 					: `${order.addonName(line.id)}${line.quantity > 1 ? ` ×${line.quantity}` : ''}`;
-		return `${label}: ${formatRupiah(line.subtotal)}${line.pricingType === 'yearly' ? order.perYear : ''}`;
+		return `• ${label}: ${formatRupiah(line.subtotal)}${line.pricingType === 'yearly' ? order.perYear : ''}`;
 	};
+	const { customer } = order;
+	// WhatsApp formatting stops at a line break, so each line of the notes is italicised on its own.
+	const notes = customer.notes
+		.split('\n')
+		.map((line) => line.trim())
+		.filter(Boolean)
+		.map(italic);
 	const blocks = [
-		[text.greeting.replace('{site}', order.site)],
-		[text.intro],
-		[text.detail],
+		[text.greeting.replace('{site}', bold(order.site)), text.intro],
 		[
-			`${text.package}: ${order.packageName}`,
-			`${text.template}: ${order.templateName}`,
-			`${text.templateId}: ${order.templateId}`,
-			`${text.domain}: ${order.domain}`,
+			bold(text.detail),
+			`• ${text.package}: ${bold(order.packageName)}`,
+			`• ${text.template}: ${bold(order.templateName)} ${italic(`(${order.templateId})`)}`,
+			`• ${text.domain}: ${bold(order.domain)}`,
 		],
-		[text.costs],
-		order.price.lines.map(cost),
-		[`${text.total}: ${formatRupiah(order.price.total)}`],
-		...(order.price.quotations.length ? [[text.custom], order.price.quotations.map((id) => `- ${order.addonName(id)}`)] : []),
-		[text.customer],
 		[
-			`${text.name}: ${order.customer.name}`,
-			`${text.business}: ${order.customer.business}`,
-			`${text.whatsapp}: ${order.customer.whatsapp}`,
-			`${text.email}: ${order.customer.email}`,
-			`${text.category}: ${order.customer.category || '-'}`,
+			bold(text.costs),
+			...order.price.lines.map(cost),
+			'━━━━━━━━━━━━━━',
+			bold(`${text.total}: ${formatRupiah(order.price.total)}`),
+			italic(text.estimate),
 		],
-		[text.notes],
-		[order.customer.notes.trim() || '-'],
-		[text.closing],
-		[text.thanks],
+		...(order.price.quotations.length
+			? [[bold(text.custom), italic(text.customNote), ...order.price.quotations.map((id) => `• ${order.addonName(id)}`)]]
+			: []),
+		[
+			bold(text.customer),
+			`• ${text.name}: ${customer.name}`,
+			`• ${text.business}: ${customer.business}`,
+			`• ${text.whatsapp}: ${customer.whatsapp}`,
+			`• ${text.email}: ${customer.email}`,
+			...(customer.category ? [`• ${text.category}: ${customer.category}`] : []),
+		],
+		...(notes.length ? [[bold(text.notes), ...notes]] : []),
+		[text.closing, text.thanks],
 	];
 	return blocks.map((lines) => lines.join('\n')).join('\n\n');
 }
