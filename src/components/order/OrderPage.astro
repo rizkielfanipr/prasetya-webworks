@@ -2,13 +2,19 @@
 import Layout from '../../layouts/Layout.astro';
 import SiteHeader from '../layout/SiteHeader.astro';
 import SiteFooter from '../layout/SiteFooter.astro';
-import SectionIntro from '../ui/SectionIntro.astro';
-import OrderFields from './OrderFields.astro';
-import OrderConsent from './OrderConsent.astro';
-import OrderChoiceDialog from './OrderChoiceDialog.astro';
 import { content, type Locale } from '../../i18n/content';
 import { site } from '../../config/site';
 import { catalogPath, homePath, orderPath } from '../../data/templates';
+import {
+	addonCategories,
+	addons,
+	businessCategories,
+	DEFAULT_EXTENSION,
+	domainCategories,
+	domainOptions,
+	packageIdFor,
+} from '../../data/order-options';
+import { formatRupiah } from '../../scripts/order-pricing';
 import { whatsappUrl } from '../../scripts/whatsapp';
 
 interface Props {
@@ -18,864 +24,2244 @@ interface Props {
 const { locale } = Astro.props;
 const all = content[locale];
 const t = all.order;
-const f = all.orderForm;
-// The form follows the first three steps of the work process; the rest happens after the order is sent.
-const formSteps = all.workProcess.steps.slice(0, 3).map((step) => step.title);
-const afterSteps = all.workProcess.steps.slice(3);
-const stepCount = (n: number) => t.stepOf.replace('{n}', String(n)).replace('{total}', String(formSteps.length));
+const names = all.orderOptions.addons;
+const alternates = { id: orderPath('id'), en: orderPath('en') };
 const packages = all.packages.map((item) => ({
-	...item,
-	// "Landing Professional" → "landing-professional", also accepted as ?package= in the URL.
-	slug: item.name.toLowerCase().replace(/\s+/g, '-'),
+	id: packageIdFor(item.code)!,
+	name: item.name,
+	price: item.price,
+	tagline: item.tagline,
+	// The first five features are where the packages differ (pages, design, branding, email).
+	highlights: item.features.slice(0, 5),
 	popular: 'popular' in item && item.popular,
 }));
-const alternates = { id: orderPath('id'), en: orderPath('en') };
+const addonName = (id: string) => names[id as keyof typeof names];
+const unitPrice = (item: (typeof addons)[number]) => {
+	const unit = addonName(item.id).unit;
+	return `${formatRupiah(item.price ?? 0)}${unit ? ` / ${unit}` : ''}${item.pricingType === 'yearly' ? t.addons.perYear : ''}`;
+};
+// Everything the browser script needs to write text: kept here so all copy stays in content.ts.
+const clientText = {
+	site: site.name,
+	order: t,
+	addons: names,
+	categories: all.orderOptions.businessCategories,
+	templateCategories: all.templateCategories,
+	pagesLabel: all.templatesIntro.pages,
+	packages: Object.fromEntries(packages.map((item) => [item.id, { name: item.name, price: item.price }])),
+};
+// One stroke icon set (24px grid, 2px round strokes), drawn inline so the page loads no icon font.
+const icon = {
+	check: 'M5 12.5l4.5 4.5L19 7.5',
+	minus: 'M6 12h12',
+	plus: 'M12 6v12M6 12h12',
+	edit: 'M4 20h4l11-11-4-4L4 16v4zM13.5 6.5l4 4',
+	back: 'M19 12H5m6-6-6 6 6 6',
+	next: 'M5 12h14m-6-6 6 6-6 6',
+	globe:
+		'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3.5 9h17M3.5 15h17M12 3c2.5 2.6 3.5 5.6 3.5 9s-1 6.4-3.5 9c-2.5-2.6-3.5-5.6-3.5-9s1-6.4 3.5-9z',
+	up: 'M12 19V6m-6 6 6-6 6 6',
+	chevron: 'm6 9 6 6 6-6',
+	info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 11v5M12 8h.01',
+};
+const reviewSections = [
+	{ key: 'package', title: t.review.packageTitle, step: -1 },
+	{ key: 'domain', title: t.review.domainTitle, step: 0 },
+	{ key: 'addons', title: t.review.addonsTitle, step: 1 },
+	{ key: 'customer', title: t.review.customerTitle, step: 2 },
+];
 ---
 
-<Layout lang={locale} title={`${t.metaTitle} — ${site.name}`} description={t.metaDescription} alternates={alternates} noindex>
-	<SiteHeader locale={locale} alternates={alternates} />
+<Layout lang={locale} title={`${t.metaTitle} — ${site.name}`} description={t.metaDescription} alternates={alternates} noindex hideFloats>
+	<SiteHeader locale={locale} alternates={alternates} announcement={false} checkout />
 
 	<main class="order-page" id="top">
 		<div class="order-container">
-			<SectionIntro
-				id="order-title"
-				level="h1"
-				layout="split"
-				eyebrow={t.eyebrow}
-				title={t.title}
-				emphasis={t.emphasis}
-				description={t.description}
-			/>
+			<header class="order-head">
+				<h1 id="order-title">
+					{`${t.title} `}
+					<em>{t.emphasis}</em>
+				</h1>
+				<p>{t.description}</p>
+			</header>
 
-			<div class="order-layout">
-				<form
-					class="order-card"
-					id="order-form"
-					novalidate
-					data-index-url="/templates/search.json"
-					data-categories={JSON.stringify(all.templateCategories)}
-					data-pages-label={all.templatesIntro.pages}
-					data-template-none={t.templateNone}
-					data-template-change={t.templateChange}
-					data-template-loading={t.templateLoading}
-					data-greeting={f.summary.greeting.replace('{site}', site.name)}
-					data-label-template={f.summary.template}
-					data-label-package={f.summary.package}
-					data-label-price={f.summary.price}
-					data-label-name={f.summary.name}
-					data-label-business={f.summary.business}
-					data-label-domain={f.summary.domain}
-					data-label-email={f.summary.email}
-					data-label-whatsapp={f.summary.whatsapp}
-					data-label-notes={f.summary.notes}
-					data-sent={f.sent}
-				>
-					<ol class="order-steps" aria-label={t.stepsLabel}>
-						{formSteps.map((title, index) => (
-							<li class:list={{ 'is-current': index === 0 }} data-step-indicator>
-								<span aria-hidden="true">{index + 1}</span>
-								{title}
-							</li>
-						))}
-					</ol>
-
-					<section class="order-step" aria-labelledby="order-step-1" data-order-step>
-						<p class="step-count">{stepCount(1)}</p>
-						<h2 id="order-step-1" tabindex="-1">
-							{formSteps[0]}
-						</h2>
-						<p class="step-note" data-template-message>
-							{t.templateEmpty}
-						</p>
-						<figure class="chosen-template" data-template-preview hidden>
-							<img alt="" width="640" height="400" data-template-image />
-							<figcaption>
-								<span class="chosen-category" data-template-category></span>
-								<strong data-template-name></strong>
-								<span class="chosen-meta" data-template-meta></span>
-							</figcaption>
-						</figure>
-						<input type="hidden" name="template" />
-						<div class="step-actions">
-							<a class="step-secondary" href={catalogPath(locale)} data-template-browse>
-								{t.templateBrowse}
+			<div class="order-layout" data-order>
+				<script type="application/json" data-order-text set:html={JSON.stringify(clientText)} />
+				<aside class="order-summary" aria-labelledby="order-summary-title">
+					<h2 class="visually-hidden" id="order-summary-title">
+						{t.summary.title}
+					</h2>
+					<div class="summary-template">
+						<div class="summary-thumb">
+							<img alt="" width="640" height="400" data-selection-image hidden />
+						</div>
+						<div class="summary-template-text">
+							<span class="summary-label">{t.templateLabel}</span>
+							<strong data-selection-template>—</strong>
+							<span class="summary-meta" data-selection-template-meta></span>
+							<a class="summary-change" href={catalogPath(locale)}>
+								{t.changeTemplate}
 							</a>
-							<button class="step-primary" type="button" data-step-next>
-								{t.next} <span aria-hidden="true">→</span>
+						</div>
+					</div>
+					<div class="summary-package">
+						<div>
+							<span class="summary-label">{t.packageLabel}</span>
+							<strong data-selection-package>—</strong>
+							<span class="summary-meta" data-selection-price></span>
+						</div>
+						<a class="summary-change" href={`${homePath(locale)}#packages`}>
+							{t.changePackage}
+						</a>
+					</div>
+
+					<button
+						class="summary-toggle"
+						type="button"
+						aria-expanded="false"
+						aria-controls="summary-details"
+						data-summary-toggle
+						data-show={t.summary.show}
+						data-hide={t.summary.hide}
+					>
+						<span class="summary-toggle-total">
+							<span class="summary-label">{t.summary.total}</span>
+							<strong data-summary-total-toggle>—</strong>
+						</span>
+						<span class="summary-toggle-action">
+							<span data-summary-toggle-label>{t.summary.show}</span>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d={icon.chevron}></path>
+							</svg>
+						</span>
+					</button>
+
+					<div class="summary-details" id="summary-details">
+						<dl class="summary-lines" data-summary-lines></dl>
+						<div class="summary-quotations" data-summary-quotations hidden>
+							<p>{t.review.quotationTitle}</p>
+							<ul></ul>
+						</div>
+						<p class="summary-total">
+							<span>{t.summary.total}</span>
+							<strong data-summary-total>—</strong>
+						</p>
+						<p class="summary-estimate">{t.summary.estimate}</p>
+						<div class="summary-foot">
+							<a href={whatsappUrl(t.summary.helpMessage.replace('{site}', site.name))} target="_blank" rel="noopener">
+								<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+								{t.summary.helpLink}
+							</a>
+							<button class="summary-reset" type="button" data-order-reset data-confirm={t.summary.resetConfirm}>
+								{t.summary.reset}
 							</button>
 						</div>
-					</section>
+					</div>
+				</aside>
 
-					<section class="order-step" aria-labelledby="order-step-2" data-order-step hidden>
-						<p class="step-count">{stepCount(2)}</p>
-						<h2 id="order-step-2" tabindex="-1">
-							{formSteps[1]}
-						</h2>
-						<p class="step-note">{t.dataIntro}</p>
-						<OrderFields locale={locale} />
-						<div class="step-actions">
-							<button class="step-secondary" type="button" data-step-back>
-								<span aria-hidden="true">←</span>
-								{t.back}
-							</button>
-							<button class="step-primary" type="button" data-step-next>
-								{t.next} <span aria-hidden="true">→</span>
-							</button>
+				<div class="order-main">
+					<section class="order-blocker" data-blocker="package" aria-labelledby="blocker-package-title" hidden>
+						<h2 id="blocker-package-title">{t.choosePackageTitle}</h2>
+						<p data-blocker-text>{t.choosePackageText}</p>
+						<div class="blocker-options">
+							{packages.map((item) => (
+								<div class:list={['blocker-package', { popular: item.popular }]}>
+									<div class="blocker-package-head">
+										<strong>{item.name}</strong>
+										{item.popular && <span class="badge badge-primary">{all.pricingIntro.popular}</span>}
+									</div>
+									<p class="blocker-price">{item.price}</p>
+									<p class="blocker-tagline">{item.tagline}</p>
+									<ul>
+										{item.highlights.map((feature) => (
+											<li>
+												<svg viewBox="0 0 24 24" aria-hidden="true">
+													<path d={icon.check} />
+												</svg>
+												{feature}
+											</li>
+										))}
+									</ul>
+									<button
+										class:list={['btn', item.popular ? 'btn-primary' : 'btn-outline']}
+										type="button"
+										data-choose-package={item.id}
+										aria-label={`${all.pricingIntro.select}: ${item.name}`}
+									>
+										{all.pricingIntro.select}
+									</button>
+								</div>
+							))}
 						</div>
+						<a class="blocker-compare" href={`${homePath(locale)}#packages`}>
+							{t.comparePackages}
+						</a>
 					</section>
 
-					<section class="order-step" aria-labelledby="order-step-3" data-order-step hidden>
-						<p class="step-count">{stepCount(3)}</p>
-						<h2 id="order-step-3" tabindex="-1">
-							{formSteps[2]}
-						</h2>
-						<fieldset class="order-group">
-							<legend>{t.packageTitle}</legend>
-							<p class="step-note">{t.packageIntro}</p>
-							<div class="package-options">
-								{packages.map((item) => (
-									<label class="package-option">
-										<input
-											type="radio"
-											name="package"
-											value={item.slug}
-											checked={item.popular}
-											required
-											data-name={item.name}
-											data-code={item.code}
-											data-price={item.price}
-											data-domains={JSON.stringify(item.domains)}
-										/>
-										<span class="package-option-head">
-											<strong>{item.name}</strong>
-											<span>{item.price}</span>
+					<section class="order-blocker" data-blocker="template" aria-labelledby="blocker-template-title" hidden>
+						<h2 id="blocker-template-title">{t.chooseTemplateTitle}</h2>
+						<p data-blocker-text>{t.chooseTemplateText}</p>
+						<a class="btn btn-primary" href={catalogPath(locale)}>
+							{t.browseTemplates}
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d={icon.next}></path>
+							</svg>
+						</a>
+					</section>
+
+					<div class="order-loading" data-order-loading aria-live="polite">
+						<span class="skeleton"></span>
+						<span class="skeleton"></span>
+						<span class="visually-hidden">{t.templateLoading}</span>
+					</div>
+
+					<form class="order-card" id="order-form" novalidate data-order-form hidden>
+						<ol class="stepper" aria-label={t.stepsLabel} data-stepper>
+							{t.steps.map((title, index) => (
+								<li data-step-indicator>
+									<button type="button" data-goto-step={index} disabled>
+										<span class="stepper-dot" aria-hidden="true">
+											<span class="stepper-number">{index + 1}</span>
+											<svg viewBox="0 0 24 24">
+												<path d={icon.check} />
+											</svg>
 										</span>
-										<span class="package-option-tagline">{item.tagline}</span>
-										<span class="package-option-meta">
-											{item.domains.join(' / ')} ·{' '}
-											{t.packageMeta.replace('{revisions}', item.revisions).replace('{estimate}', item.estimate)}
-										</span>
+										<span class="stepper-label">{title}</span>
+									</button>
+								</li>
+							))}
+						</ol>
+
+						<section class="order-step" aria-labelledby="order-step-1" data-order-step>
+							<h2 id="order-step-1" tabindex="-1">
+								{t.domain.title}
+							</h2>
+							<p class="step-note">{t.domain.description}</p>
+
+							<div class="field">
+								<label for="order-domain">{t.domain.nameLabel}</label>
+								<div class="domain-input">
+									<span class="domain-scheme" aria-hidden="true">
+										https://
+									</span>
+									<input
+										id="order-domain"
+										name="domain"
+										type="text"
+										inputmode="url"
+										autocapitalize="none"
+										autocomplete="off"
+										spellcheck="false"
+										placeholder={t.domain.placeholder}
+										aria-describedby="order-domain-hint order-domain-error"
+									/>
+									<span class="domain-suffix" aria-hidden="true" data-domain-suffix>
+										{DEFAULT_EXTENSION}
+									</span>
+								</div>
+								<p class="field-error" id="order-domain-error" data-error="domain" hidden></p>
+								<p class="field-hint" id="order-domain-hint">
+									{t.domain.nameHint}
+								</p>
+							</div>
+							<p class="domain-preview" aria-live="polite">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d={icon.globe}></path>
+								</svg>
+								<span>{t.domain.preview}</span>
+								<strong data-domain-preview>
+									{t.domain.placeholder}
+									{DEFAULT_EXTENSION}
+								</strong>
+							</p>
+
+							<fieldset class="group">
+								<legend>{t.domain.extensionLegend}</legend>
+								{domainCategories.map((category) => (
+									<div class="domain-group">
+										<p class="group-subtitle">{t.domain.categories[category]}</p>
+										<div class="domain-tiles">
+											{domainOptions
+												.filter((item) => item.category === category && item.isActive)
+												.map((item) => (
+													<label class="tile">
+														<input type="radio" name="extension" value={item.extension} checked={item.extension === DEFAULT_EXTENSION} />
+														<span class="tile-check" aria-hidden="true">
+															<svg viewBox="0 0 24 24">
+																<path d={icon.check} />
+															</svg>
+														</span>
+														<span class="tile-ext">{item.extension}</span>
+														<span class:list={['tile-price', { free: !item.upgradePrice }]}>
+															{item.upgradePrice ? t.domain.extra.replace('{price}', formatRupiah(item.upgradePrice)) : t.domain.free}
+														</span>
+														{(item.isRecommended || item.isPromotional || item.requiresDocument) && (
+															<span class="tile-badges">
+																{item.isRecommended && <span class="badge badge-primary">{t.domain.recommended}</span>}
+																{item.isPromotional && <span class="badge">{t.domain.promo}</span>}
+																{item.requiresDocument && <span class="badge">{t.domain.document}</span>}
+															</span>
+														)}
+													</label>
+												))}
+										</div>
+									</div>
+								))}
+							</fieldset>
+
+							<div class="note">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d={icon.info}></path>
+								</svg>
+								<ul>
+									<li>{t.domain.confirmNote}</li>
+									<li>{t.domain.renewalNote}</li>
+									<li data-domain-note="promo" hidden>
+										{t.domain.promoNote}
+									</li>
+									<li data-domain-note="document" hidden>
+										{t.domain.documentNote}
+									</li>
+								</ul>
+							</div>
+						</section>
+
+						<section class="order-step" aria-labelledby="order-step-2" data-order-step hidden>
+							<h2 id="order-step-2" tabindex="-1">
+								{t.addons.title}
+							</h2>
+							<p class="step-note">{t.addons.description}</p>
+
+							<div class="upgrade" data-upgrade hidden>
+								<span class="upgrade-icon" aria-hidden="true">
+									<svg viewBox="0 0 24 24">
+										<path d={icon.up}></path>
+									</svg>
+								</span>
+								<div>
+									<h3>{t.addons.upgrade.title}</h3>
+									<p data-upgrade-text></p>
+									<ul>
+										{t.addons.upgrade.benefits.map((benefit) => (
+											<li>
+												<svg viewBox="0 0 24 24" aria-hidden="true">
+													<path d={icon.check} />
+												</svg>
+												{benefit}
+											</li>
+										))}
+									</ul>
+									<div class="upgrade-actions">
+										<button class="btn btn-primary" type="button" data-upgrade-accept>
+											{t.addons.upgrade.action}
+										</button>
+										<span>{t.addons.upgrade.note}</span>
+									</div>
+								</div>
+							</div>
+
+							{addonCategories
+								.filter((category) => category !== 'custom')
+								.map((category) => (
+									<fieldset class="group">
+										<legend>{t.addons.categories[category]}</legend>
+										<ul class="addon-list">
+											{addons
+												.filter((item) => item.category === category && item.isActive)
+												.map((item) => (
+													<li class="addon" data-addon={item.id}>
+														{item.quantityEnabled ? (
+															<>
+																<div class="addon-text">
+																	<span class="addon-name">{addonName(item.id).name}</span>
+																	<span class="addon-price">
+																		{unitPrice(item)}
+																		<span class="addon-max">{t.addons.max.replace('{max}', String(item.maxQuantity))}</span>
+																	</span>
+																	<span class="addon-included" hidden>
+																		<svg viewBox="0 0 24 24" aria-hidden="true">
+																			<path d={icon.check} />
+																		</svg>
+																		{t.addons.included}
+																	</span>
+																</div>
+																<div class="stepper-input">
+																	<button
+																		type="button"
+																		data-qty-step="-1"
+																		aria-label={t.addons.decrease.replace('{name}', addonName(item.id).name)}
+																	>
+																		<svg viewBox="0 0 24 24" aria-hidden="true">
+																			<path d={icon.minus} />
+																		</svg>
+																	</button>
+																	<input
+																		type="number"
+																		name={`addon-${item.id}`}
+																		min="0"
+																		max={item.maxQuantity}
+																		value="0"
+																		inputmode="numeric"
+																		aria-label={t.addons.quantity.replace('{name}', addonName(item.id).name)}
+																	/>
+																	<button
+																		type="button"
+																		data-qty-step="1"
+																		aria-label={t.addons.increase.replace('{name}', addonName(item.id).name)}
+																	>
+																		<svg viewBox="0 0 24 24" aria-hidden="true">
+																			<path d={icon.plus} />
+																		</svg>
+																	</button>
+																</div>
+															</>
+														) : (
+															<label class="addon-toggle">
+																<span class="addon-text">
+																	<span class="addon-name">{addonName(item.id).name}</span>
+																	<span class="addon-price">{unitPrice(item)}</span>
+																	<span class="addon-included" hidden>
+																		<svg viewBox="0 0 24 24" aria-hidden="true">
+																			<path d={icon.check} />
+																		</svg>
+																		{t.addons.included}
+																	</span>
+																</span>
+																<input class="switch" type="checkbox" role="switch" name={`addon-${item.id}`} />
+															</label>
+														)}
+													</li>
+												))}
+										</ul>
+									</fieldset>
+								))}
+
+							<fieldset class="group">
+								<legend>{t.addons.categories.custom}</legend>
+								<p class="group-intro">
+									{t.addons.customIntro}{' '}
+									<a href={whatsappUrl(t.addons.consultMessage.replace('{site}', site.name))} target="_blank" rel="noopener">
+										{t.addons.consult}
+									</a>
+								</p>
+								<div class="chips">
+									{addons
+										.filter((item) => item.category === 'custom' && item.isActive)
+										.map((item) => (
+											<label class="chip" data-addon={item.id}>
+												<input type="checkbox" name={`addon-${item.id}`} />
+												<svg viewBox="0 0 24 24" aria-hidden="true">
+													<path d={icon.check} />
+												</svg>
+												<span>{addonName(item.id).name}</span>
+												<span class="addon-included" hidden>
+													{t.addons.included}
+												</span>
+											</label>
+										))}
+								</div>
+							</fieldset>
+						</section>
+
+						<section class="order-step" aria-labelledby="order-step-3" data-order-step hidden>
+							<h2 id="order-step-3" tabindex="-1">
+								{t.customer.title}
+							</h2>
+							<p class="step-note">{t.customer.description}</p>
+							<div class="field-grid">
+								<div class="field">
+									<label for="order-name">{t.customer.name}</label>
+									<input id="order-name" name="name" type="text" autocomplete="name" aria-describedby="order-name-error" />
+									<p class="field-error" id="order-name-error" data-error="name" hidden></p>
+								</div>
+								<div class="field">
+									<label for="order-business">{t.customer.business}</label>
+									<input
+										id="order-business"
+										name="business"
+										type="text"
+										autocomplete="organization"
+										aria-describedby="order-business-error"
+									/>
+									<p class="field-error" id="order-business-error" data-error="business" hidden></p>
+								</div>
+								<div class="field">
+									<label for="order-whatsapp">{t.customer.whatsapp}</label>
+									<input
+										id="order-whatsapp"
+										name="whatsapp"
+										type="tel"
+										autocomplete="tel"
+										inputmode="tel"
+										aria-describedby="order-whatsapp-error order-whatsapp-hint"
+									/>
+									<p class="field-error" id="order-whatsapp-error" data-error="whatsapp" hidden></p>
+									<p class="field-hint" id="order-whatsapp-hint">
+										{t.customer.whatsappHint}
+									</p>
+								</div>
+								<div class="field">
+									<label for="order-email">{t.customer.email}</label>
+									<input id="order-email" name="email" type="email" autocomplete="email" aria-describedby="order-email-error" />
+									<p class="field-error" id="order-email-error" data-error="email" hidden></p>
+								</div>
+								<div class="field field-wide">
+									<label for="order-category">
+										{t.customer.category} <span class="optional">{t.customer.optional}</span>
 									</label>
+									<select id="order-category" name="category">
+										<option value="">{t.customer.categoryPlaceholder}</option>
+										{businessCategories.map((key) => (
+											<option value={key}>{all.orderOptions.businessCategories[key]}</option>
+										))}
+									</select>
+								</div>
+								<div class="field field-wide">
+									<label for="order-notes">
+										{t.customer.notes} <span class="optional">{t.customer.optional}</span>
+									</label>
+									<textarea id="order-notes" name="notes" rows="3" aria-describedby="order-notes-hint"></textarea>
+									<p class="field-hint" id="order-notes-hint">
+										{t.customer.notesHint}
+									</p>
+								</div>
+							</div>
+							<p class="privacy">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d={icon.info}></path>
+								</svg>
+								{t.customer.privacy}
+							</p>
+						</section>
+
+						<section class="order-step" aria-labelledby="order-step-4" data-order-step hidden>
+							<h2 id="order-step-4" tabindex="-1">
+								{t.review.title}
+							</h2>
+							<p class="step-note">{t.review.description}</p>
+							<div class="review">
+								{reviewSections.map((section) => (
+									<section class="review-section" aria-labelledby={`review-${section.key}`}>
+										<div class="review-head">
+											<h3 id={`review-${section.key}`}>{section.title}</h3>
+											{section.step >= 0 && (
+												<button
+													type="button"
+													data-edit-step={section.step}
+													aria-label={t.review.editLabel.replace('{section}', section.title)}
+												>
+													<svg viewBox="0 0 24 24" aria-hidden="true">
+														<path d={icon.edit} />
+													</svg>
+													{t.review.edit}
+												</button>
+											)}
+										</div>
+										<div class="review-body" data-review={section.key} />
+									</section>
 								))}
 							</div>
-						</fieldset>
-						<fieldset class="order-group">
-							<legend>{f.domainChoice}</legend>
-							<div class="domain-options" data-domain-options></div>
-						</fieldset>
-						<div class="order-summary">
-							<h3>{t.summaryTitle}</h3>
-							<dl data-order-summary></dl>
-						</div>
-						<OrderConsent locale={locale} />
-						<div class="step-actions">
-							<button class="step-secondary" type="button" data-step-back>
-								<span aria-hidden="true">←</span>
+							<label class="consent">
+								<input type="checkbox" name="consent" aria-describedby="order-consent-error" />
+								<span>{t.review.consent}</span>
+							</label>
+							<p class="field-error" id="order-consent-error" data-error="consent" hidden></p>
+							<p class="notice">
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d={icon.info}></path>
+								</svg>
+								{t.review.notice}
+							</p>
+						</section>
+
+						<div class="actions">
+							<p class="actions-total">
+								<span>{t.summary.total}</span>
+								<strong data-summary-total-mobile>—</strong>
+							</p>
+							<button class="btn btn-outline" type="button" data-step-back>
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d={icon.back}></path>
+								</svg>
 								{t.back}
 							</button>
-							<button class="step-primary" type="submit">
-								{site.platformApiUrl ? f.continue : f.submit} <span aria-hidden="true">↗</span>
+							<button class="btn btn-primary" type="button" data-step-next data-next={t.next} data-skip={t.skipAddons}>
+								<span data-step-next-label>{t.next}</span>
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<path d={icon.next}></path>
+								</svg>
+							</button>
+							<button class="btn btn-primary" type="submit" data-submit hidden>
+								<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+								{t.review.submit}
 							</button>
 						</div>
 						<p class="order-status" role="status" aria-live="polite" data-order-status></p>
-					</section>
-				</form>
-
-				<aside class="order-aside" aria-labelledby="order-after-title">
-					<h2 id="order-after-title">{t.afterTitle}</h2>
-					<p>{t.afterIntro}</p>
-					<ol class="after-steps">
-						{afterSteps.map((step, index) => (
-							<li>
-								<span aria-hidden="true">{index + formSteps.length + 1}</span>
-								<div>
-									<strong>{step.title}</strong>
-									<p>{step.description}</p>
-									{step.note && <small>{step.note}</small>}
-								</div>
-							</li>
-						))}
-					</ol>
-					<div class="order-help">
-						<p>{t.help}</p>
-						<a href={whatsappUrl(t.helpMessage.replace('{site}', site.name))} target="_blank" rel="noopener">
-							<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-							{t.helpLink}
-						</a>
-					</div>
-				</aside>
+					</form>
+				</div>
 			</div>
 		</div>
 	</main>
 
 	<SiteFooter locale={locale} home={homePath(locale)} />
-	<OrderChoiceDialog locale={locale} />
 </Layout>
 
 <script>
-	import { openWhatsApp } from '../../scripts/whatsapp';
-	import { domainName, orderMessage } from '../../scripts/order';
-	import { hasOrderChoice, openOrderChoice } from '../../scripts/order-choice';
+	import { initOrderConfigurator } from '../../scripts/order-configurator';
 
-	interface Entry {
-		code: string;
-		name: string;
-		category: string;
-		type: string;
-		pages: number;
-		thumbnail: boolean;
-	}
-
-	const form = document.querySelector<HTMLFormElement>('#order-form');
-	if (form) {
-		const label = form.dataset;
-		const steps = Array.from(form.querySelectorAll<HTMLElement>('[data-order-step]'));
-		const indicators = Array.from(form.querySelectorAll<HTMLElement>('[data-step-indicator]'));
-		const summary = form.querySelector<HTMLElement>('[data-order-summary]');
-		const domainOptions = form.querySelector<HTMLElement>('[data-domain-options]');
-		const suffix = form.querySelector<HTMLElement>('[data-domain-suffix]');
-		const templateInput = form.querySelector<HTMLInputElement>('input[name="template"]');
-		let current = 0;
-
-		const selectedPackage = () => form.querySelector<HTMLInputElement>('input[name="package"]:checked');
-
-		function show(index: number) {
-			current = index;
-			steps.forEach((step, i) => (step.hidden = i !== index));
-			indicators.forEach((item, i) => {
-				item.classList.toggle('is-current', i === index);
-				item.classList.toggle('is-done', i < index);
-				if (i === index) item.setAttribute('aria-current', 'step');
-				else item.removeAttribute('aria-current');
-			});
-			if (index === steps.length - 1) renderSummary();
-			// Bring the step into view below the fixed header and move focus to its heading.
-			const header = document.querySelector<HTMLElement>('[data-site-header]')?.offsetHeight ?? 0;
-			window.scrollTo({ top: form!.getBoundingClientRect().top + window.scrollY - header - 16 });
-			steps[index].querySelector<HTMLElement>('h2')?.focus({ preventScroll: true });
-		}
-
-		// Fields of the current step must be valid before moving on.
-		function stepIsValid() {
-			const fields = Array.from(steps[current].querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea'));
-			const invalid = fields.find((field) => !field.checkValidity());
-			invalid?.reportValidity();
-			return !invalid;
-		}
-
-		// The form is novalidate because the browser cannot point at a field in a hidden step and would block the
-		// submit silently, e.g. when the domain turns out taken after the extension changes in the last step.
-		const firstInvalidStep = () =>
-			steps.findIndex((step) =>
-				Array.from(step.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input, textarea')).some(
-					(field) => !field.checkValidity(),
-				),
-			);
-
-		form.querySelectorAll('[data-step-next]').forEach((button) =>
-			button.addEventListener('click', () => {
-				if (stepIsValid()) show(current + 1);
-			}),
-		);
-		form.querySelectorAll('[data-step-back]').forEach((button) => button.addEventListener('click', () => show(current - 1)));
-
-		function rows(): [string, string][] {
-			const data = new FormData(form!);
-			const chosen = selectedPackage();
-			return [
-				[label.labelTemplate ?? '', String(data.get('template') || label.templateNone)],
-				[label.labelPackage ?? '', chosen?.dataset.name ?? ''],
-				[label.labelPrice ?? '', chosen?.dataset.price ?? ''],
-				[label.labelName ?? '', String(data.get('name'))],
-				[label.labelBusiness ?? '', String(data.get('business'))],
-				[label.labelDomain ?? '', `${domainName(String(data.get('domain')))}${data.get('extension') ?? ''}`],
-				[label.labelEmail ?? '', String(data.get('email'))],
-				[label.labelWhatsapp ?? '', String(data.get('whatsapp'))],
-				[label.labelNotes ?? '', String(data.get('notes'))],
-			];
-		}
-
-		function renderSummary() {
-			summary?.replaceChildren(
-				...rows().flatMap(([term, value]) => {
-					const dt = document.createElement('dt');
-					const dd = document.createElement('dd');
-					dt.textContent = term;
-					dd.textContent = value.trim() || '-';
-					return [dt, dd];
-				}),
-			);
-		}
-
-		// Domain extensions depend on the package (e.g. .my.id for landing pages, .com for company profiles).
-		function renderDomains() {
-			const domains = JSON.parse(selectedPackage()?.dataset.domains ?? '[]') as string[];
-			domainOptions?.replaceChildren(
-				...domains.map((extension, index) => {
-					const option = document.createElement('label');
-					const radio = document.createElement('input');
-					Object.assign(radio, { type: 'radio', name: 'extension', value: extension, checked: index === 0, required: true });
-					radio.addEventListener('change', () => {
-						if (suffix) suffix.textContent = extension;
-						renderSummary();
-					});
-					option.append(radio, extension);
-					return option;
-				}),
-			);
-			if (suffix) suffix.textContent = domains[0] ?? '';
-			renderSummary();
-		}
-
-		form.querySelectorAll<HTMLInputElement>('input[name="package"]').forEach((radio) => radio.addEventListener('change', renderDomains));
-
-		const params = new URLSearchParams(window.location.search);
-		const requested = form.querySelector<HTMLInputElement>(`input[name="package"][value="${CSS.escape(params.get('package') ?? '')}"]`);
-		if (requested) requested.checked = true;
-		renderDomains();
-
-		// Template chosen in the catalog: /order/?template=0001.
-		async function loadTemplate(code: string) {
-			const message = form!.querySelector<HTMLElement>('[data-template-message]');
-			const preview = form!.querySelector<HTMLElement>('[data-template-preview]');
-			const emptyText = message?.textContent ?? '';
-			if (message) message.textContent = label.templateLoading ?? '';
-			const entries = (await fetch(label.indexUrl ?? '').then((response) => response.json())) as Entry[];
-			const entry = entries.find((item) => item.code === code);
-			if (!entry || !preview || !message) {
-				if (message) message.textContent = emptyText;
-				return;
-			}
-			const categories = JSON.parse(label.categories ?? '{}') as Record<string, string>;
-			const image = preview.querySelector<HTMLImageElement>('[data-template-image]');
-			if (image && entry.thumbnail) image.src = `/images/templates/${entry.code}.webp`;
-			else image?.remove();
-			preview.querySelector('[data-template-name]')!.textContent = `#${entry.code} ${entry.name}`;
-			preview.querySelector('[data-template-category]')!.textContent = categories[entry.category] ?? '';
-			preview.querySelector('[data-template-meta]')!.textContent = `${entry.type} · ${entry.pages} ${label.pagesLabel}`;
-			preview.hidden = false;
-			message.hidden = true;
-			if (templateInput) templateInput.value = `#${entry.code} ${entry.name}`;
-			const browse = form!.querySelector<HTMLElement>('[data-template-browse]');
-			if (browse) browse.textContent = label.templateChange ?? '';
-		}
-		const code = params.get('template') ?? '';
-		if (/^\d{4}$/.test(code)) void loadTemplate(code);
-
-		form.addEventListener('submit', (event) => {
-			event.preventDefault();
-			if (!stepIsValid()) return;
-			const invalidStep = firstInvalidStep();
-			if (invalidStep !== -1) {
-				show(invalidStep);
-				stepIsValid();
-				return;
-			}
-			const message = orderMessage(label.greeting ?? '', rows());
-			const sent = () => {
-				const status = form.querySelector<HTMLElement>('[data-order-status]');
-				if (status) status.textContent = label.sent ?? '';
-			};
-			if (!hasOrderChoice()) {
-				openWhatsApp(message);
-				sent();
-				return;
-			}
-			const data = new FormData(form);
-			openOrderChoice({
-				order: {
-					packageCode: selectedPackage()?.dataset.code ?? '',
-					name: String(data.get('name')),
-					email: String(data.get('email')),
-					whatsapp: String(data.get('whatsapp')),
-					business: String(data.get('business')),
-					domain: `${domainName(String(data.get('domain')))}${data.get('extension') ?? ''}`,
-					notes: String(data.get('notes') ?? ''),
-					templateCode: /^\d{4}$/.test(code) ? code : '',
-				},
-				whatsappMessage: message,
-				onConsult: sent,
-			});
-		});
-	}
+	const root = document.querySelector<HTMLElement>('[data-order]');
+	if (root) initOrderConfigurator(root);
 </script>
 
 <style>
 	/* The site header is fixed, so the page starts below it. */
 	.order-page {
-		padding: calc(var(--header-height) + clamp(2.5rem, 5vw, 4rem)) 0 clamp(4rem, 7vw, 6rem);
+		padding: calc(var(--header-height) + 2.5rem) 0 5rem;
 		background: var(--background);
 	}
 
 	.order-container {
-		max-width: 1320px;
+		max-width: 1240px;
 		margin: auto;
-		padding-inline: clamp(1.25rem, 4vw, 2rem);
+		padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	svg {
+		width: 18px;
+		height: 18px;
+		flex: 0 0 auto;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 2;
+	}
+
+	[hidden] {
+		display: none !important;
+	}
+
+	/* ---- Page head ---- */
+
+	.order-head {
+		margin-bottom: 2rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: flex-end;
+		justify-content: space-between;
+		gap: 0.75rem 3rem;
+	}
+
+	.order-head h1 {
+		margin: 0;
+		color: var(--foreground);
+		font-family: var(--font-display);
+		font-size: 2.5rem;
+		font-weight: 500;
+		letter-spacing: -0.03em;
+		line-height: 1.1;
+		text-wrap: balance;
+	}
+
+	.order-head em {
+		color: var(--primary);
+		font-style: italic;
+	}
+
+	.order-head p {
+		max-width: 46ch;
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.95rem;
+		line-height: 1.6;
+	}
+
+	/* ---- Layout ---- */
 
 	.order-layout {
 		display: grid;
-		grid-template-columns: minmax(0, 1.6fr) minmax(0, 0.9fr);
+		grid-template-areas: 'main summary';
+		grid-template-columns: minmax(0, 1fr) 360px;
 		align-items: start;
-		gap: clamp(1.5rem, 3vw, 2.5rem);
+		gap: 1.5rem;
+	}
+
+	.order-main {
+		min-width: 0;
+		grid-area: main;
 	}
 
 	.order-card,
-	.order-aside {
-		padding: clamp(1.5rem, 3vw, 2.5rem);
+	.order-blocker,
+	.order-loading {
+		padding: 2rem;
 		background: var(--card);
 		border: 1px solid var(--border);
 		border-radius: var(--radius);
 	}
 
-	.order-steps {
-		margin: 0 0 2rem;
-		padding: 0 0 1.5rem;
+	.order-blocker + .order-blocker {
+		margin-top: 1rem;
+	}
+
+	.order-loading {
 		display: grid;
-		grid-template-columns: repeat(3, minmax(0, 1fr));
-		gap: 0.75rem;
-		list-style: none;
+		gap: 1rem;
+	}
+
+	.skeleton {
+		height: 1.25rem;
+		background: linear-gradient(90deg, var(--muted-surface) 0%, var(--secondary) 50%, var(--muted-surface) 100%) 0 0 / 200% 100%;
+		border-radius: 8px;
+		animation: shimmer 1.4s linear infinite;
+	}
+
+	.skeleton:first-child {
+		width: 45%;
+		height: 2rem;
+	}
+
+	/* ---- Summary: a receipt that follows the customer ---- */
+
+	.order-summary {
+		position: sticky;
+		top: calc(var(--header-height) + 1.5rem);
+		grid-area: summary;
+		overflow: hidden;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+	}
+
+	.summary-template {
+		padding: 1rem;
+		display: grid;
+		grid-template-columns: 112px minmax(0, 1fr);
+		align-items: center;
+		gap: 0.9rem;
+		background: var(--secondary);
 		border-bottom: 1px solid var(--border);
 	}
 
-	.order-steps li {
-		display: flex;
-		align-items: center;
-		gap: 0.6rem;
-		color: var(--muted);
-		font-size: 0.85rem;
-		font-weight: 600;
-		line-height: 1.3;
+	.summary-thumb {
+		aspect-ratio: 16 / 10;
+		overflow: hidden;
+		background: var(--muted-surface);
+		border: 1px solid var(--border);
+		border-radius: 10px;
 	}
 
-	.order-steps span {
-		width: 32px;
-		height: 32px;
-		flex: 0 0 32px;
+	.summary-thumb img {
+		width: 100%;
+		height: 100%;
+		display: block;
+		object-fit: cover;
+	}
+
+	.summary-template-text,
+	.summary-package div {
+		min-width: 0;
 		display: grid;
-		place-items: center;
+		justify-items: start;
+		gap: 0.1rem;
+	}
+
+	.summary-label {
 		color: var(--muted);
-		border: 1px solid var(--border);
-		border-radius: 50%;
+		font-size: 0.75rem;
+		font-weight: 600;
+	}
+
+	.order-summary strong {
+		color: var(--foreground);
+		font-size: 0.95rem;
+		font-weight: 700;
+		overflow-wrap: anywhere;
+	}
+
+	.summary-meta {
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.summary-meta:empty {
+		display: none;
+	}
+
+	.summary-change {
+		margin-top: 0.15rem;
+		color: var(--primary);
 		font-size: 0.8rem;
 		font-weight: 700;
+		text-decoration: none;
+		text-underline-offset: 3px;
+		white-space: nowrap;
 	}
 
-	.order-steps .is-current {
+	.summary-change:hover {
+		text-decoration: underline;
+	}
+
+	.summary-package {
+		padding: 1rem 1.25rem;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		border-bottom: 1px solid var(--border);
+	}
+
+	.summary-toggle {
+		display: none;
+	}
+
+	.summary-details {
+		padding: 1.25rem;
+	}
+
+	.summary-lines {
+		margin: 0;
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) auto;
+		gap: 0.6rem 1rem;
+		font-size: 0.85rem;
+	}
+
+	.summary-lines :global(dt) {
 		color: var(--foreground);
 	}
 
-	.order-steps .is-current span,
-	.order-steps .is-done span {
+	.summary-lines :global(dd) {
+		margin: 0;
+		color: var(--foreground);
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		text-align: right;
+		white-space: nowrap;
+	}
+
+	.summary-quotations {
+		margin-top: 1rem;
+		padding: 0.75rem 0.9rem;
+		color: var(--muted);
+		background: var(--muted-surface);
+		border-radius: 10px;
+		font-size: 0.8rem;
+	}
+
+	.summary-quotations p {
+		margin: 0 0 0.3rem;
+		color: var(--foreground);
+		font-weight: 700;
+	}
+
+	.summary-quotations ul {
+		margin: 0;
+		padding-left: 1.1rem;
+		line-height: 1.6;
+	}
+
+	.summary-total {
+		margin: 1.25rem 0 0;
+		padding-top: 1rem;
+		display: flex;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 1rem;
+		color: var(--foreground);
+		border-top: 1px dashed var(--border);
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.order-summary .summary-total strong {
+		font-family: var(--font-display);
+		font-size: 1.75rem;
+		font-variant-numeric: tabular-nums;
+		letter-spacing: -0.02em;
+		white-space: nowrap;
+	}
+
+	.summary-estimate {
+		margin: 0.35rem 0 0;
+		color: var(--muted);
+		font-size: 0.78rem;
+		line-height: 1.5;
+	}
+
+	.summary-foot {
+		margin-top: 1.25rem;
+		padding-top: 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.75rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.summary-foot a {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--foreground);
+		font-size: 0.85rem;
+		font-weight: 600;
+		text-decoration: none;
+	}
+
+	.summary-foot a:hover {
+		color: var(--primary);
+	}
+
+	.summary-foot i {
+		color: #1a8f4c;
+		font-size: 1.05rem;
+	}
+
+	.summary-reset {
+		padding: 0;
+		color: var(--muted);
+		background: none;
+		border: 0;
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.8rem;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+
+	.summary-reset:hover {
+		color: var(--destructive);
+	}
+
+	/* ---- Blockers ---- */
+
+	.order-blocker h2 {
+		margin: 0;
+		color: var(--foreground);
+		font-family: var(--font-display);
+		font-size: 1.4rem;
+		font-weight: 600;
+	}
+
+	.order-blocker p {
+		margin: 0.5rem 0 1.25rem;
+		color: var(--muted);
+		font-size: 0.92rem;
+		line-height: 1.6;
+	}
+
+	.blocker-options {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.75rem;
+	}
+
+	.blocker-package {
+		padding: 1.25rem;
+		display: flex;
+		flex-direction: column;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 14px;
+	}
+
+	.blocker-package.popular {
+		background: var(--secondary);
+		border-color: var(--primary);
+	}
+
+	.blocker-package-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 0.5rem;
+	}
+
+	.blocker-package-head strong {
+		color: var(--foreground);
+		font-size: 1.05rem;
+	}
+
+	.order-blocker .blocker-price {
+		margin: 0.35rem 0 0;
+		color: var(--foreground);
+		font-family: var(--font-display);
+		font-size: 1.6rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+	}
+
+	.order-blocker .blocker-tagline {
+		margin: 0.35rem 0 0.9rem;
+		font-size: 0.84rem;
+		line-height: 1.55;
+	}
+
+	.blocker-package ul {
+		margin: 0 0 1.25rem;
+		padding: 0;
+		display: grid;
+		gap: 0.45rem;
+		list-style: none;
+		font-size: 0.85rem;
+	}
+
+	.blocker-package li {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.5rem;
+		color: var(--foreground);
+		line-height: 1.45;
+	}
+
+	.blocker-package li svg {
+		width: 16px;
+		height: 16px;
+		margin-top: 0.1rem;
+		color: var(--primary);
+		stroke-width: 2.5;
+	}
+
+	.blocker-package .btn {
+		width: 100%;
+		margin-top: auto;
+	}
+
+	.blocker-compare {
+		margin-top: 1rem;
+		display: inline-block;
+		color: var(--primary);
+		font-size: 0.85rem;
+		font-weight: 700;
+		text-underline-offset: 3px;
+	}
+
+	/* Until a package is chosen there is nothing to price, so the receipt shows only the template. */
+	.order-summary.is-pending .summary-package,
+	.order-summary.is-pending .summary-toggle,
+	.order-summary.is-pending .summary-details {
+		display: none;
+	}
+
+	.order-summary.is-pending .summary-template {
+		border-bottom: 0;
+	}
+
+	/* ---- Stepper ---- */
+
+	.stepper {
+		--progress: 0;
+		position: relative;
+		margin: -0.25rem 0 2.25rem;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		list-style: none;
+	}
+
+	/* The track runs between the first and last dots; the fill grows with the current step. */
+	.stepper::before,
+	.stepper::after {
+		position: absolute;
+		top: 17px;
+		left: 12.5%;
+		height: 2px;
+		background: var(--border);
+		border-radius: 2px;
+		content: '';
+	}
+
+	.stepper::before {
+		width: 75%;
+	}
+
+	.stepper::after {
+		width: calc(75% * var(--progress));
+		background: var(--primary);
+		transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.stepper button {
+		position: relative;
+		z-index: 1;
+		width: 100%;
+		padding: 0;
+		display: grid;
+		justify-items: center;
+		gap: 0.55rem;
+		color: var(--muted);
+		background: none;
+		border: 0;
+		border-radius: 10px;
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 600;
+		text-align: center;
+	}
+
+	.stepper button:disabled {
+		cursor: default;
+	}
+
+	.stepper button:not(:disabled) {
+		cursor: pointer;
+	}
+
+	.stepper-dot {
+		width: 36px;
+		height: 36px;
+		display: grid;
+		place-items: center;
+		color: var(--muted);
+		background: var(--card);
+		border: 2px solid var(--border);
+		border-radius: 50%;
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease;
+	}
+
+	.stepper-dot svg {
+		display: none;
+		stroke-width: 2.5;
+	}
+
+	.stepper .is-done .stepper-dot {
 		color: var(--primary-foreground);
 		background: var(--primary);
 		border-color: var(--primary);
 	}
 
-	.step-count {
-		margin: 0;
-		color: var(--primary);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
-	}
-
-	.order-step h2 {
-		margin: 0.4rem 0 0;
-		color: var(--foreground);
-		font-family: var(--font-display);
-		font-size: clamp(1.5rem, 2.4vw, 2rem);
-		font-weight: 600;
-		letter-spacing: -0.03em;
-		outline: none;
-	}
-
-	.step-note {
-		margin: 0.6rem 0 1.5rem;
-		color: var(--muted);
-		font-size: 0.9rem;
-		line-height: 1.6;
-	}
-
-	.chosen-template {
-		margin: 1.25rem 0 0;
-		display: grid;
-		grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-		align-items: center;
-		gap: 1.25rem;
-		padding: 1rem;
-		background: var(--background);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-	}
-
-	.chosen-template[hidden] {
+	.stepper .is-done .stepper-number {
 		display: none;
 	}
 
-	.chosen-template img {
-		width: 100%;
-		height: auto;
+	.stepper .is-done .stepper-dot svg {
 		display: block;
-		border-radius: 10px;
 	}
 
-	.chosen-template figcaption {
-		display: grid;
-		gap: 0.35rem;
-	}
-
-	.chosen-category {
+	.stepper .is-current .stepper-dot {
 		color: var(--primary);
-		font-size: 0.75rem;
-		font-weight: 700;
-		letter-spacing: 0.1em;
-		text-transform: uppercase;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 4px var(--secondary);
 	}
 
-	.chosen-template strong {
+	.stepper .is-current button,
+	.stepper .is-done button {
+		color: var(--foreground);
+	}
+
+	.stepper button:not(:disabled):hover .stepper-label {
+		color: var(--primary);
+	}
+
+	/* ---- Steps ---- */
+
+	.order-step h2 {
+		margin: 0;
 		color: var(--foreground);
 		font-family: var(--font-display);
-		font-size: 1.3rem;
+		font-size: 1.75rem;
+		font-weight: 600;
+		letter-spacing: -0.02em;
+		line-height: 1.2;
+		outline: none;
 	}
 
-	.chosen-meta {
+	.order-step:not([hidden]) {
+		animation: step-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.step-note {
+		max-width: 60ch;
+		margin: 0.5rem 0 1.75rem;
 		color: var(--muted);
+		font-size: 0.92rem;
+		line-height: 1.6;
+	}
+
+	.group {
+		min-width: 0;
+		margin: 0 0 1.75rem;
+		padding: 0;
+		border: 0;
+	}
+
+	.group legend {
+		margin-bottom: 0.75rem;
+		padding: 0;
+		color: var(--foreground);
+		font-size: 0.95rem;
+		font-weight: 700;
+	}
+
+	.group-subtitle {
+		margin: 1rem 0 0.5rem;
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-weight: 600;
+	}
+
+	.group-intro {
+		max-width: 62ch;
+		margin: 0 0 0.9rem;
+		color: var(--muted);
+		font-size: 0.85rem;
+		line-height: 1.6;
+	}
+
+	.group-intro a {
+		color: var(--primary);
+		font-weight: 700;
+		text-underline-offset: 3px;
+	}
+
+	/* ---- Fields ---- */
+
+	.field {
+		margin-bottom: 1rem;
+		display: grid;
+		gap: 0.4rem;
+	}
+
+	.field-grid {
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		gap: 0.25rem 1rem;
+	}
+
+	.field-wide {
+		grid-column: 1 / -1;
+	}
+
+	.field label {
+		color: var(--foreground);
+		font-size: 0.85rem;
+		font-weight: 600;
+	}
+
+	.optional {
+		color: var(--muted);
+		font-weight: 400;
+	}
+
+	.field input,
+	.field select,
+	.field textarea {
+		width: 100%;
+		min-height: 48px;
+		padding: 0.75rem 0.95rem;
+		color: var(--foreground);
+		background: var(--card);
+		border: 1px solid var(--input);
+		border-radius: 12px;
+		caret-color: var(--primary);
+		font: inherit;
+		font-size: 0.95rem;
+		line-height: 1.5;
+		transition:
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.field input::placeholder,
+	.field textarea::placeholder {
+		color: #8a7f77;
+	}
+
+	.field textarea {
+		resize: vertical;
+	}
+
+	.field input:hover,
+	.field select:hover,
+	.field textarea:hover,
+	.domain-input:hover {
+		border-color: #cdbfb4;
+	}
+
+	.field input:focus-visible,
+	.field select:focus-visible,
+	.field textarea:focus-visible,
+	.domain-input:focus-within {
+		border-color: var(--ring);
+		outline: none;
+		box-shadow: 0 0 0 4px rgba(255, 81, 0, 0.14);
+	}
+
+	.field [aria-invalid='true'],
+	.domain-input:has([aria-invalid='true']) {
+		border-color: var(--destructive);
+	}
+
+	.field-hint {
+		margin: 0;
+		color: var(--muted);
+		font-size: 0.8rem;
+		line-height: 1.5;
+	}
+
+	.field-error {
+		margin: 0;
+		color: var(--destructive);
+		font-size: 0.82rem;
+		font-weight: 600;
+		line-height: 1.5;
+	}
+
+	/* ---- Domain ---- */
+
+	.domain-input {
+		min-height: 56px;
+		display: flex;
+		align-items: stretch;
+		overflow: hidden;
+		background: var(--card);
+		border: 1px solid var(--input);
+		border-radius: 14px;
+		transition:
+			border-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.field .domain-input input {
+		min-width: 0;
+		min-height: 0;
+		padding-left: 0.15rem;
+		background: transparent;
+		border: 0;
+		box-shadow: none;
+		font-size: 1.05rem;
+		font-weight: 600;
+	}
+
+	.domain-scheme {
+		padding-left: 1rem;
+		display: flex;
+		align-items: center;
+		color: #8a7f77;
+		font-size: 1.05rem;
+	}
+
+	.domain-suffix {
+		padding: 0 1.1rem;
+		display: flex;
+		align-items: center;
+		color: var(--primary);
+		background: var(--secondary);
+		border-left: 1px solid var(--border);
+		font-size: 1.05rem;
+		font-weight: 700;
+		white-space: nowrap;
+	}
+
+	.domain-preview {
+		margin: 0 0 1.75rem;
+		padding: 0.85rem 1rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.35rem 0.6rem;
+		color: var(--muted);
+		background: var(--muted-surface);
+		border-radius: 12px;
+		font-size: 0.88rem;
+	}
+
+	.domain-preview svg {
+		color: var(--primary);
+	}
+
+	.domain-preview strong {
+		color: var(--foreground);
+		font-size: 0.95rem;
+		overflow-wrap: anywhere;
+	}
+
+	.domain-tiles {
+		display: grid;
+		grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+		gap: 0.6rem;
+	}
+
+	.tile {
+		position: relative;
+		min-height: 86px;
+		padding: 0.85rem 0.95rem;
+		display: grid;
+		align-content: start;
+		gap: 0.2rem;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		cursor: pointer;
+		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease;
+	}
+
+	.tile:hover {
+		border-color: #d9c4b5;
+	}
+
+	.tile input,
+	.chip input {
+		position: absolute;
+		opacity: 0;
+		pointer-events: none;
+	}
+
+	.tile:has(input:checked) {
+		background: var(--secondary);
+		border-color: var(--primary);
+		box-shadow: inset 0 0 0 1px var(--primary);
+	}
+
+	.tile:has(input:focus-visible),
+	.chip:has(input:focus-visible),
+	.addon-toggle:has(input:focus-visible),
+	.consent:has(input:focus-visible) {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	.tile-check {
+		position: absolute;
+		top: 0.7rem;
+		right: 0.7rem;
+		width: 22px;
+		height: 22px;
+		display: grid;
+		place-items: center;
+		color: transparent;
+		border: 1.5px solid var(--border);
+		border-radius: 50%;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.tile-check svg {
+		width: 14px;
+		height: 14px;
+		stroke-width: 3;
+	}
+
+	.tile:has(input:checked) .tile-check {
+		color: var(--primary-foreground);
+		background: var(--primary);
+		border-color: var(--primary);
+	}
+
+	.tile-ext {
+		padding-right: 1.75rem;
+		color: var(--foreground);
+		font-size: 1.05rem;
+		font-weight: 700;
+	}
+
+	.tile-price {
+		color: var(--muted);
+		font-size: 0.82rem;
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+	}
+
+	.tile-price.free {
+		color: var(--success);
+	}
+
+	.tile-badges {
+		margin-top: 0.3rem;
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.3rem;
+	}
+
+	.badge {
+		padding: 0.15rem 0.45rem;
+		color: var(--foreground);
+		background: var(--muted-surface);
+		border-radius: 6px;
+		font-size: 0.7rem;
+		font-weight: 700;
+	}
+
+	.badge-primary {
+		color: var(--primary-foreground);
+		background: var(--primary);
+	}
+
+	.note,
+	.privacy,
+	.notice {
+		margin: 0;
+		padding: 0.9rem 1rem;
+		display: flex;
+		align-items: flex-start;
+		gap: 0.7rem;
+		color: var(--foreground);
+		background: var(--muted-surface);
+		border-radius: 12px;
+		font-size: 0.82rem;
+		line-height: 1.6;
+	}
+
+	.note svg,
+	.privacy svg,
+	.notice svg {
+		margin-top: 0.1rem;
+		color: var(--muted);
+	}
+
+	.note ul {
+		margin: 0;
+		padding: 0;
+		display: grid;
+		gap: 0.35rem;
+		list-style: none;
+	}
+
+	/* ---- Add-ons ---- */
+
+	.upgrade {
+		margin-bottom: 1.75rem;
+		padding: 1.25rem;
+		display: grid;
+		grid-template-columns: auto minmax(0, 1fr);
+		gap: 1rem;
+		background: var(--secondary);
+		border: 1px solid var(--primary);
+		border-radius: var(--radius);
+		animation: step-in 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.upgrade-icon {
+		width: 40px;
+		height: 40px;
+		display: grid;
+		place-items: center;
+		color: var(--primary-foreground);
+		background: var(--primary);
+		border-radius: 12px;
+	}
+
+	.upgrade h3 {
+		margin: 0;
+		color: var(--foreground);
+		font-size: 1rem;
+		font-weight: 700;
+	}
+
+	.upgrade p {
+		margin: 0.4rem 0 0.6rem;
+		color: var(--foreground);
+		font-size: 0.88rem;
+		line-height: 1.55;
+	}
+
+	.upgrade ul {
+		margin: 0 0 1rem;
+		padding: 0;
+		display: grid;
+		gap: 0.35rem;
+		list-style: none;
 		font-size: 0.85rem;
 	}
 
-	.step-actions {
-		margin-top: 1.75rem;
+	.upgrade li {
+		display: flex;
+		align-items: center;
+		gap: 0.5rem;
+		color: var(--foreground);
+	}
+
+	.upgrade li svg {
+		width: 16px;
+		height: 16px;
+		color: var(--primary);
+		stroke-width: 2.5;
+	}
+
+	.upgrade-actions {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+		color: var(--muted);
+		font-size: 0.8rem;
+	}
+
+	.addon-list {
+		margin: 0;
+		padding: 0;
+		overflow: hidden;
+		list-style: none;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 14px;
+	}
+
+	.addon {
+		min-height: 68px;
+		padding: 0.8rem 1rem;
 		display: flex;
 		align-items: center;
 		justify-content: space-between;
-		gap: 0.75rem;
+		gap: 1rem;
+		transition: background-color 0.2s ease;
 	}
 
-	.step-primary,
-	.step-secondary {
+	.addon + .addon {
+		border-top: 1px solid var(--border);
+	}
+
+	.addon:has(input[type='checkbox']:checked:enabled),
+	.addon.has-quantity {
+		background: var(--secondary);
+	}
+
+	.addon-toggle {
+		width: 100%;
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		cursor: pointer;
+		border-radius: 8px;
+	}
+
+	.addon.is-included .addon-toggle {
+		cursor: default;
+	}
+
+	.addon-text {
+		min-width: 0;
+		display: grid;
+		gap: 0.15rem;
+	}
+
+	.addon-name {
+		color: var(--foreground);
+		font-size: 0.9rem;
+		font-weight: 600;
+	}
+
+	.addon-price {
+		color: var(--muted);
+		font-size: 0.8rem;
+		font-variant-numeric: tabular-nums;
+	}
+
+	.addon-max {
+		margin-left: 0.5rem;
+		padding-left: 0.5rem;
+		border-left: 1px solid var(--border);
+	}
+
+	.addon-included {
+		display: inline-flex;
+		align-items: center;
+		gap: 0.3rem;
+		color: var(--success);
+		font-size: 0.8rem;
+		font-weight: 700;
+	}
+
+	.addon-included svg {
+		width: 15px;
+		height: 15px;
+		stroke-width: 2.5;
+	}
+
+	.is-included .addon-price,
+	.is-included .switch,
+	.is-included .stepper-input {
+		display: none;
+	}
+
+	.is-included .addon-name {
+		color: var(--muted);
+	}
+
+	/* A switch reads as "turn this feature on", which is what these single add-ons are. */
+	.switch {
+		position: relative;
+		width: 44px;
+		height: 26px;
+		flex: 0 0 44px;
+		margin: 0;
+		background: var(--input);
+		border-radius: 999px;
+		cursor: pointer;
+		appearance: none;
+		transition: background-color 0.2s ease;
+	}
+
+	.switch::after {
+		position: absolute;
+		top: 3px;
+		left: 3px;
+		width: 20px;
+		height: 20px;
+		background: var(--card);
+		border-radius: 50%;
+		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.25);
+		content: '';
+		transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+	}
+
+	.switch:checked {
+		background: var(--primary);
+	}
+
+	.switch:checked::after {
+		transform: translateX(18px);
+	}
+
+	.stepper-input {
+		display: flex;
+		flex: 0 0 auto;
+		align-items: center;
+		background: var(--card);
+		border: 1px solid var(--input);
+		border-radius: 12px;
+	}
+
+	.stepper-input button {
+		width: 40px;
+		height: 40px;
+		display: grid;
+		place-items: center;
+		color: var(--foreground);
+		background: transparent;
+		border: 0;
+		border-radius: 11px;
+		cursor: pointer;
+	}
+
+	.stepper-input button:hover:not(:disabled) {
+		color: var(--primary);
+		background: var(--secondary);
+	}
+
+	.stepper-input button:disabled {
+		color: #c9bdb4;
+		cursor: default;
+	}
+
+	.stepper-input input {
+		width: 2.25rem;
+		height: 40px;
+		padding: 0;
+		color: var(--foreground);
+		background: transparent;
+		border: 0;
+		font: inherit;
+		font-variant-numeric: tabular-nums;
+		font-weight: 700;
+		text-align: center;
+		appearance: textfield;
+	}
+
+	.stepper-input input::-webkit-inner-spin-button,
+	.stepper-input input::-webkit-outer-spin-button {
+		margin: 0;
+		appearance: none;
+	}
+
+	.chips {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+	}
+
+	.chip {
+		position: relative;
+		min-height: 40px;
+		padding: 0.5rem 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.4rem;
+		color: var(--foreground);
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 999px;
+		cursor: pointer;
+		font-size: 0.85rem;
+		font-weight: 600;
+		transition:
+			border-color 0.2s ease,
+			background-color 0.2s ease;
+	}
+
+	.chip svg {
+		width: 0;
+		height: 16px;
+		stroke-width: 2.5;
+		transition: width 0.2s ease;
+	}
+
+	.chip:hover {
+		border-color: #d9c4b5;
+	}
+
+	.chip:has(input:checked) {
+		color: var(--primary);
+		background: var(--secondary);
+		border-color: var(--primary);
+	}
+
+	.chip:has(input:checked) svg {
+		width: 16px;
+	}
+
+	/* ---- Review ---- */
+
+	.review {
+		overflow: hidden;
+		border: 1px solid var(--border);
+		border-radius: 14px;
+	}
+
+	.review-section {
+		padding: 1.1rem 1.25rem;
+	}
+
+	.review-section + .review-section {
+		border-top: 1px solid var(--border);
+	}
+
+	.review-head {
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+	}
+
+	.review-head h3 {
+		margin: 0;
+		color: var(--foreground);
+		font-size: 0.95rem;
+		font-weight: 700;
+	}
+
+	.review-head button {
+		min-height: 32px;
+		padding: 0.25rem 0.6rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.35rem;
+		color: var(--primary);
+		background: transparent;
+		border: 0;
+		border-radius: 8px;
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.82rem;
+		font-weight: 700;
+	}
+
+	.review-head button:hover {
+		background: var(--secondary);
+	}
+
+	.review-head svg {
+		width: 15px;
+		height: 15px;
+	}
+
+	/* Review rows are written by the script, so they need :global to get styles. */
+	.review-body :global(dl) {
+		margin: 0.7rem 0 0;
+		display: grid;
+		grid-template-columns: minmax(0, 0.75fr) minmax(0, 1.5fr);
+		gap: 0.5rem 1rem;
+		font-size: 0.86rem;
+	}
+
+	.review-body :global(dt) {
+		color: var(--muted);
+	}
+
+	.review-body :global(dd) {
+		margin: 0;
+		color: var(--foreground);
+		font-variant-numeric: tabular-nums;
+		font-weight: 600;
+		overflow-wrap: anywhere;
+	}
+
+	.review-body :global(img) {
+		width: 168px;
+		height: auto;
+		margin-top: 0.8rem;
+		display: block;
+		border: 1px solid var(--border);
+		border-radius: 10px;
+	}
+
+	.consent {
+		margin-top: 1.25rem;
+		padding: 0.9rem 1rem;
+		display: flex;
+		align-items: flex-start;
+		gap: 0.7rem;
+		color: var(--foreground);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		cursor: pointer;
+		font-size: 0.88rem;
+		line-height: 1.55;
+	}
+
+	.consent:has(input:checked) {
+		background: var(--secondary);
+		border-color: var(--primary);
+	}
+
+	.consent input {
+		width: 20px;
+		height: 20px;
+		flex: 0 0 20px;
+		margin: 0.05rem 0 0;
+		accent-color: var(--primary);
+	}
+
+	.consent + .field-error {
+		margin-top: 0.5rem;
+	}
+
+	.notice {
+		margin-top: 1rem;
+	}
+
+	/* ---- Actions ---- */
+
+	.btn {
 		min-height: 48px;
-		padding: 0.75rem 1.4rem;
+		padding: 0.8rem 1.4rem;
 		display: inline-flex;
 		align-items: center;
 		justify-content: center;
-		gap: 0.6rem;
+		gap: 0.55rem;
 		border-radius: var(--radius);
 		cursor: pointer;
 		font: inherit;
-		font-size: 0.9rem;
+		font-size: 0.92rem;
 		font-weight: 600;
 		text-decoration: none;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease,
+			transform 0.2s ease;
 	}
 
-	.step-primary {
-		margin-left: auto;
+	.btn:active {
+		transform: translateY(1px);
+	}
+
+	.btn-primary {
 		color: var(--primary-foreground);
 		background: var(--primary);
 		border: 1px solid var(--primary);
 		box-shadow: var(--brand-shadow);
 	}
 
-	.step-primary:hover {
+	.btn-primary:hover {
 		background: var(--blue-hover);
 	}
 
-	.step-secondary {
+	.btn-primary svg {
+		transition: transform 0.2s ease;
+	}
+
+	.btn-primary:hover svg {
+		transform: translateX(2px);
+	}
+
+	.btn-outline {
 		color: var(--foreground);
 		background: var(--card);
 		border: 1px solid var(--border);
 	}
 
-	.step-secondary:hover {
+	.btn-outline:hover {
+		background: var(--secondary);
 		border-color: rgba(255, 81, 0, 0.45);
 	}
 
-	.step-primary:focus-visible,
-	.step-secondary:focus-visible,
-	.order-help a:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 3px;
+	.btn:focus-visible,
+	.stepper button:focus-visible,
+	.stepper-input button:focus-visible,
+	.stepper-input input:focus-visible,
+	.review-head button:focus-visible,
+	.summary-reset:focus-visible,
+	.summary-toggle:focus-visible,
+	.switch:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
 	}
 
-	.order-group {
-		margin: 1.25rem 0 0;
-		padding: 0;
-		border: 0;
-	}
-
-	.order-group legend {
-		padding: 0;
-		color: var(--foreground);
-		font-size: 0.95rem;
-		font-weight: 700;
-	}
-
-	.order-group .step-note {
-		margin-bottom: 1rem;
-	}
-
-	.package-options {
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-	}
-
-	.package-option {
-		position: relative;
-		padding: 1rem 1rem 1rem 2.75rem;
-		display: grid;
-		gap: 0.3rem;
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		cursor: pointer;
-	}
-
-	.package-option:has(input:checked) {
-		background: var(--secondary);
-		border-color: var(--primary);
-		box-shadow: 0 0 0 1px var(--primary);
-	}
-
-	.package-option input {
-		position: absolute;
-		top: 1.15rem;
-		left: 1rem;
-		margin: 0;
-		accent-color: var(--primary);
-	}
-
-	.package-option-head {
+	.actions {
+		margin-top: 2rem;
+		padding-top: 1.5rem;
 		display: flex;
-		justify-content: space-between;
-		gap: 0.75rem;
-		color: var(--foreground);
-		font-size: 0.95rem;
-	}
-
-	.package-option-head span {
-		color: var(--primary);
-		font-weight: 700;
-		white-space: nowrap;
-	}
-
-	.package-option-tagline {
-		color: var(--muted);
-		font-size: 0.8rem;
-		line-height: 1.5;
-	}
-
-	.package-option-meta {
-		color: var(--foreground);
-		font-size: 0.75rem;
-		font-weight: 600;
-	}
-
-	.domain-options {
-		margin-top: 0.75rem;
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.5rem;
-	}
-
-	/* Options are created by the script, so they need :global to get styles. */
-	.domain-options :global(label) {
-		min-height: 40px;
-		padding: 0.45rem 0.9rem;
-		display: inline-flex;
 		align-items: center;
-		gap: 0.5rem;
-		color: var(--foreground);
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		cursor: pointer;
-		font-size: 0.85rem;
-		font-weight: 600;
-	}
-
-	.domain-options :global(label:has(input:checked)) {
-		border-color: var(--primary);
-		box-shadow: 0 0 0 1px var(--primary);
-	}
-
-	.domain-options :global(input) {
-		margin: 0;
-		accent-color: var(--primary);
-	}
-
-	.order-summary {
-		margin: 1.75rem 0 1.25rem;
-		padding: 1.25rem;
-		background: var(--background);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-	}
-
-	.order-summary h3 {
-		margin: 0 0 0.9rem;
-		color: var(--foreground);
-		font-size: 0.95rem;
-	}
-
-	.order-summary dl {
-		margin: 0;
-		display: grid;
-		grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.4fr);
-		gap: 0.55rem 1rem;
-		font-size: 0.85rem;
-	}
-
-	.order-summary :global(dt) {
-		color: var(--muted);
-	}
-
-	.order-summary :global(dd) {
-		margin: 0;
-		color: var(--foreground);
-		font-weight: 600;
-		overflow-wrap: anywhere;
-	}
-
-	.order-status {
-		min-height: 1rem;
-		margin: 0.85rem 0 0;
-		color: var(--muted);
-		font-size: 0.85rem;
-	}
-
-	.order-aside {
-		position: sticky;
-		top: calc(var(--header-height) + 1.5rem);
-	}
-
-	.order-aside h2 {
-		margin: 0;
-		color: var(--foreground);
-		font-family: var(--font-display);
-		font-size: 1.25rem;
-		font-weight: 600;
-	}
-
-	.order-aside > p {
-		margin: 0.6rem 0 1.25rem;
-		color: var(--muted);
-		font-size: 0.88rem;
-		line-height: 1.6;
-	}
-
-	.after-steps {
-		margin: 0;
-		padding: 0;
-		display: grid;
-		gap: 1rem;
-		list-style: none;
-	}
-
-	.after-steps li {
-		display: grid;
-		grid-template-columns: 32px minmax(0, 1fr);
-		gap: 0.85rem;
-	}
-
-	.after-steps li > span {
-		width: 32px;
-		height: 32px;
-		display: grid;
-		place-items: center;
-		color: var(--primary);
-		background: var(--secondary);
-		border-radius: 50%;
-		font-size: 0.8rem;
-		font-weight: 700;
-	}
-
-	.after-steps strong {
-		color: var(--foreground);
-		font-size: 0.92rem;
-	}
-
-	.after-steps p {
-		margin: 0.25rem 0 0;
-		color: var(--muted);
-		font-size: 0.82rem;
-		line-height: 1.55;
-	}
-
-	.after-steps small {
-		margin-top: 0.3rem;
-		display: block;
-		color: var(--primary);
-		font-size: 0.75rem;
-		font-weight: 700;
-	}
-
-	.order-help {
-		margin-top: 1.5rem;
-		padding-top: 1.25rem;
+		gap: 0.75rem;
 		border-top: 1px solid var(--border);
 	}
 
-	.order-help p {
-		margin: 0 0 0.6rem;
-		color: var(--foreground);
+	.actions .btn-primary {
+		margin-left: auto;
+	}
+
+	.actions-total {
+		display: none;
+	}
+
+	.order-status {
+		margin: 0.85rem 0 0;
+		color: var(--success);
 		font-size: 0.88rem;
 		font-weight: 600;
+		text-align: right;
 	}
 
-	.order-help a {
-		display: inline-flex;
-		align-items: center;
-		gap: 0.5rem;
-		color: var(--primary);
-		font-size: 0.88rem;
-		font-weight: 700;
-		text-decoration: none;
+	.order-status:empty {
+		display: none;
 	}
 
-	.order-help i {
-		color: #25d366;
-		font-size: 1.1rem;
+	@keyframes step-in {
+		from {
+			opacity: 0.35;
+			transform: translateY(8px);
+		}
+
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes shimmer {
+		to {
+			background-position: -200% 0;
+		}
 	}
 
 	@media (max-width: 1000px) {
 		.order-layout {
+			grid-template-areas:
+				'summary'
+				'main';
 			grid-template-columns: minmax(0, 1fr);
+			gap: 1rem;
 		}
 
-		.order-aside {
+		.order-summary {
 			position: static;
+		}
+
+		.summary-toggle {
+			width: 100%;
+			padding: 0.9rem 1.25rem;
+			display: flex;
+			align-items: center;
+			justify-content: space-between;
+			gap: 1rem;
+			color: var(--foreground);
+			background: var(--card);
+			border: 0;
+			cursor: pointer;
+			font: inherit;
+			text-align: left;
+		}
+
+		.summary-toggle-total {
+			display: grid;
+		}
+
+		.summary-toggle strong {
+			font-variant-numeric: tabular-nums;
+		}
+
+		.summary-toggle-action {
+			display: inline-flex;
+			align-items: center;
+			gap: 0.3rem;
+			color: var(--primary);
+			font-size: 0.82rem;
+			font-weight: 700;
+			white-space: nowrap;
+		}
+
+		.summary-toggle-action svg {
+			transition: transform 0.25s ease;
+		}
+
+		.summary-toggle[aria-expanded='true'] svg {
+			transform: rotate(180deg);
+		}
+
+		.summary-details {
+			padding-top: 0;
+			display: none;
+		}
+
+		.order-summary.is-open .summary-details {
+			display: block;
+		}
+
+		/* The summary is collapsed here, so a sticky bar keeps the total and the buttons within reach. */
+		.actions {
+			position: sticky;
+			z-index: 5;
+			bottom: 0;
+			margin: 2rem -2rem -2rem;
+			padding: 0.75rem 2rem 1rem;
+			flex-wrap: wrap;
+			background: var(--card);
+			border-radius: 0 0 var(--radius) var(--radius);
+			box-shadow: 0 -8px 20px -16px rgba(15, 23, 42, 0.35);
+		}
+
+		.actions-total {
+			width: 100%;
+			margin: 0;
+			display: flex;
+			align-items: baseline;
+			justify-content: space-between;
+			color: var(--muted);
+			font-size: 0.85rem;
+		}
+
+		.actions-total strong {
+			color: var(--foreground);
+			font-size: 1.05rem;
+			font-variant-numeric: tabular-nums;
+		}
+	}
+
+	@media (max-width: 800px) {
+		.order-head h1 {
+			font-size: 2rem;
 		}
 	}
 
 	@media (max-width: 560px) {
-		/* Only the current step label is shown on phones; the others shrink to their numbers. */
-		.order-steps {
-			display: flex;
+		.order-page {
+			padding-top: calc(var(--header-height) + 1.5rem);
 		}
 
-		.order-steps li:not(.is-current) {
-			font-size: 0;
+		.order-card,
+		.order-blocker,
+		.order-loading {
+			padding: 1.25rem;
 		}
 
-		.chosen-template,
-		.package-options,
-		.order-summary dl {
+		.order-step h2 {
+			font-size: 1.45rem;
+		}
+
+		.stepper {
+			margin-bottom: 1.75rem;
+		}
+
+		/* Only the current step keeps its label on phones. */
+		.stepper li:not(.is-current) .stepper-label {
+			visibility: hidden;
+		}
+
+		.stepper-label {
+			white-space: nowrap;
+		}
+
+		.summary-template {
+			grid-template-columns: 88px minmax(0, 1fr);
+		}
+
+		.domain-scheme {
+			display: none;
+		}
+
+		.field .domain-input input {
+			padding-left: 1rem;
+		}
+
+		.domain-tiles {
+			grid-template-columns: repeat(2, minmax(0, 1fr));
+		}
+
+		.blocker-options,
+		.field-grid,
+		.review-body :global(dl) {
 			grid-template-columns: minmax(0, 1fr);
 		}
 
-		.order-summary :global(dd) {
-			margin-bottom: 0.35rem;
+		.review-body :global(dd) {
+			margin-bottom: 0.4rem;
 		}
 
-		.step-actions {
-			flex-direction: column-reverse;
-			align-items: stretch;
+		.addon {
+			padding: 0.75rem 0.85rem;
 		}
 
-		.step-primary {
+		.addon-max {
 			margin-left: 0;
+			padding-left: 0;
+			display: block;
+			border-left: 0;
+		}
+
+		.actions {
+			margin: 1.5rem -1.25rem -1.25rem;
+			padding: 0.75rem 1.25rem 1rem;
+		}
+
+		.actions .btn {
+			flex: 1 1 0;
+			padding-inline: 0.75rem;
+		}
+
+		.actions .btn-primary {
+			margin-left: 0;
+			flex-grow: 2;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.order-step:not([hidden]),
+		.upgrade,
+		.skeleton {
+			animation: none;
+		}
+
+		.stepper::after,
+		.stepper-dot,
+		.switch,
+		.switch::after,
+		.chip svg,
+		.btn,
+		.btn-primary svg,
+		.summary-toggle-action svg {
+			transition: none;
 		}
 	}
 </style>

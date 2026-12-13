@@ -26,7 +26,7 @@ Pengunjung ──► prasetyawebworks.web.id ─────────► webs
 src/
 ├── config/
 │   ├── site.ts                   Konstanta situs: nama, email, nomor WhatsApp, logo, sosial media, URL WordPress preview
-│   └── navigation.ts             navLinks(): menu section home yang dipakai bersama header dan footer
+│   └── navigation.ts             navLinks(): menu header dan footer (Template, Kenapa Kami, Cara Kerja, Paket, FAQ); di luar home, Template membuka katalog
 ├── styles/
 │   └── global.css                Design token, gaya dasar, utilitas bersama (.section-pad, .field-row, .scroll-reveal)
 ├── scripts/                      Modul TypeScript yang dipakai oleh <script> komponen
@@ -36,37 +36,42 @@ src/
 │   ├── carousel.ts               initCarousel(): carousel hero (10 detik per slide, panah, titik, swipe, keyboard, jeda)
 │   ├── satamu-float.ts           initSatamuFloat(): balon ajakan Satamu (muncul tertunda, bisa ditutup per sesi, hilang saat footer terlihat)
 │   ├── whatsapp.ts               whatsappUrl() / openWhatsApp(): tautan dan pembuka chat WhatsApp bisnis dengan pesan siap kirim
-│   ├── domain-check.ts           domainAvailability(): cek domain sudah dipakai atau belum lewat RDAP (ADR 0013)
+│   ├── order-pricing.ts          Harga, validasi input dan draft pesanan tanpa DOM (diuji order-pricing.test.ts, `npm test`)
+│   ├── order-message.ts          orderMessage(): teks pesan WhatsApp pesanan
+│   ├── order-draft.ts            loadDraft()/saveDraft(): draft pesanan nonpribadi di localStorage
+│   ├── order-configurator.ts     initOrderConfigurator(): perilaku halaman /order/ (ADR 0015)
 ├── components/
 │   ├── layout/                   Dipakai semua halaman
-│   │   ├── SiteHeader.astro      Header + navigasi + menu mobile + pemilih bahasa
+│   │   ├── AnnouncementBar.astro Bar pengumuman di atas header (site.announcement), bisa ditutup
+│   │   ├── SiteHeader.astro      Header + navigasi + menu mobile + pemilih bahasa; `checkout` (halaman order): hanya logo, bahasa, dan link bantuan WhatsApp
 │   │   ├── SiteFooter.astro
 │   │   ├── SatamuFloat.astro     Ikon Satamu + balon "Ingin buat undangan digital?" di atas tombol WhatsApp (dipasang di Layout, tautan ke site.satamu.url)
 │   │   └── WhatsAppFloat.astro   Tombol konsultasi melayang (dipasang di Layout)
 │   ├── ui/                       Komponen generik tanpa pengetahuan domain
 │   │   ├── CtaBanner.astro       Banner ajakan gelap (home #contact dan akhir katalog)
-│   │   ├── SectionIntro.astro    Judul section "judul <em>penekanan</em>" + deskripsi; layout `center` atau `split`
+│   │   ├── SectionIntro.astro    Judul section "judul <em>penekanan</em>" + deskripsi; layout `center`, `split` atau `stack`
 │   │   ├── FilterChips.astro     Deretan filter pill (mode link atau tombol)
 │   │   └── Pagination.astro      Navigasi halaman bernomor
 │   ├── home/                     Halaman home, satu file per section
 │   │   ├── HomePage.astro        Menyusun semua section + animasi reveal
 │   │   ├── HeroSection.astro     Carousel 3 slide; teks di hero.slides (content.ts), link dan visual di slideSetup
 │   │   ├── PartnersSection.astro (disembunyikan, lihat flag showPartners)
-│   │   ├── BenefitsSection.astro
+│   │   ├── WhyUsSection.astro    "Kenapa Memilih Kami?" (#why-us), di antara Template dan Cara Kerja
 │   │   ├── PricingSection.astro
-│   │   ├── PackageModal.astro    Dialog pemesanan paket
 │   │   ├── TemplatesSection.astro
 │   │   ├── FaqSection.astro
 │   │   ├── ContactSection.astro  Banner ajakan penutup (#contact): ke #packages atau konsultasi WhatsApp
 │   │   └── TestimonialsPanel.astro   Section testimoni, disembunyikan lewat `showTestimonials`
-│   ├── order/                    Halaman pemesanan /order/: OrderPage, OrderFields dan OrderConsent (dipakai juga oleh PackageModal)
+│   ├── order/                    OrderPage (konfigurator 4 langkah /order/) dan OrderStatusPage (/order/status/)
+│   ├── legal/                    LegalPage: /terms/ dan /privacy/ (ID + EN), sementara "Segera hadir", noindex dan di luar sitemap
 │   └── templates/                Domain katalog template
 │       ├── TemplateCard.astro
 │       └── TemplateCatalogPage.astro
 ├── data/
 │   ├── templates.json            Data 218 template (lihat template-catalog.md)
 │   ├── live-previews.json        Kode template yang sudah punya demo WordPress
-│   └── templates.ts              Helper: urutan, kategori, path, pagination
+│   ├── templates.ts              Helper: urutan, kategori, path, pagination
+│   └── order-options.ts          Aturan pesanan: harga paket, domain, add-on, batas jumlah (ADR 0015)
 ├── i18n/
 │   └── content.ts                Semua teks UI, objek `id` dan `en` dengan struktur sama
 ├── layouts/
@@ -78,8 +83,8 @@ src/
 
 - **`pages/` tipis.** Setiap file rute hanya memanggil komponen halaman (`HomePage`, `TemplateCatalogPage`) dengan `locale` dan parameter. Versi ID dan EN memakai komponen yang sama.
 - **Satu komponen, satu tanggung jawab.** Markup, gaya (`<style>` scoped), dan perilaku (`<script>`) sebuah bagian berada di file yang sama.
-- **Logika yang dipakai lebih dari satu komponen** dipindah ke `src/scripts/`. Contohnya, `whatsappUrl` dipakai oleh `CtaBanner` dan `OrderPage`, sedangkan `orderMessage()`/`domainName()` di `order.ts` dipakai oleh `PackageModal` dan `OrderPage`.
-- **Komponen saling berkomunikasi lewat atribut data**, bukan lewat variabel global. Contoh: tombol `[data-package-select]` di `PricingSection` membawa data paket, lalu `PackageModal` membacanya.
+- **Logika yang dipakai lebih dari satu komponen** dipindah ke `src/scripts/`. Contohnya, `whatsappUrl` dipakai oleh `CtaBanner` dan `OrderPage`, sedangkan `loadDraft()`/`saveDraft()` di `order-draft.ts` dipakai oleh katalog dan `OrderPage`.
+- **Komponen saling berkomunikasi lewat atribut data**, bukan lewat variabel global. Contoh: `OrderPage` menaruh teks untuk script-nya di `<script type="application/json" data-order-text>`.
 - **Konstanta** (email, logo, URL preview) hanya ada di `src/config/site.ts`.
 
 ## Rute
@@ -123,12 +128,14 @@ live-previews ───┘                    lalu (untuk "Semua") diselang-seli
 
 ## Alur pemesanan / konsultasi
 
-1. **Template (home, katalog, hasil pencarian):** tombol "Pilih template" membuka `/order/?template=<kode>` (`orderPath()`). Form pemesanan mengikuti 3 langkah pertama Cara Kerja: Pilih Template → Kirim Data Bisnis → Order & Pembayaran (paket, domain, ringkasan, persetujuan). Ringkasan dikirim lewat `openWhatsApp()`. `?package=<slug>` (misalnya `company-profile`) memilihkan paket. Halaman ini `noindex` dan tidak masuk sitemap.
-2. **Banner `#contact`:** "Buat Website Sekarang" menuju `#packages`; "Konsultasi Gratis" membuka WhatsApp dengan pesan konsultasi. Header, hero, tombol WhatsApp melayang dan CTA katalog mengarah ke banner ini.
-3. **Paket:** tombol di `PricingSection` membawa detail paket sebagai JSON di `data-package` (nama, harga, fasilitas, ekstensi domain, revisi, estimasi). `PackageModal` membacanya, menampilkan ringkasan dan pilihan domain di kiri, lalu form pemesanan di kanan.
-4. **Modal paket** mengirim ringkasan pesanan lewat `openWhatsApp()` ke nomor `site.whatsapp` (lihat [ADR 0010](decisions/0010-package-orders-via-whatsapp.md)). Label ringkasan diambil dari atribut `data-*` pada form.
-5. Tidak ada form kontak maupun backend form; semua kontak masuk lewat WhatsApp.
-6. **Cek domain:** `OrderFields` (dipakai modal dan `/order/`) mengecek nama domain dan ekstensinya lewat RDAP saat pengunjung berhenti mengetik atau mengganti ekstensi. Domain yang sudah dipakai memblokir kirim. Kalau pengecekan gagal, pesanan tetap bisa dikirim (lihat [ADR 0013](decisions/0013-domain-availability-via-rdap.md)).
+Lihat [ADR 0015](decisions/0015-order-configurator.md).
+
+1. **Paket:** tombol "Pilih Paket" Starter dan Business di `PricingSection` membuka katalog `/templates/?package=<id>`. Katalog menyimpan paket di draft (`order-draft.ts`) dan menampilkannya di atas daftar, jadi filter dan pagination tidak menghilangkannya. Paket Custom (`customPackage`) membuka konsultasi WhatsApp.
+2. **Template:** "Gunakan Desain" di kartu template (home, katalog, hasil pencarian) membuka `/order/?template=<kode>` (`orderPath()`). `?package=` juga diterima. Setelah dibaca, parameter dihapus dari URL.
+3. **Konfigurator `/order/`:** Domain → Add-on → Informasi Pemesan → Review, dengan ringkasan harga di kanan (di bawah form dan bar total menempel di layar ≤ 1000 px). Tanpa paket atau template, halaman meminta memilihnya dulu. Harga dari `order-pricing.ts`, aturan dari `order-options.ts`. Halaman ini `noindex` dan tidak memakai tombol melayang (`hideFloats`).
+4. **Konfirmasi:** Review membuka WhatsApp ke `site.whatsapp` dengan pesan dari `orderMessage()`. Pembayaran manual setelah tim memverifikasi.
+5. **Banner `#contact`:** "Buat Website Sekarang" menuju `#packages`; "Konsultasi Gratis" membuka WhatsApp. Hero, tombol WhatsApp melayang dan CTA katalog mengarah ke banner ini; tombol header "Pesan Website" langsung ke `#packages`.
+6. Tidak ada backend form; semua pesanan dan konsultasi masuk lewat WhatsApp.
 
 ## Gaya (CSS)
 

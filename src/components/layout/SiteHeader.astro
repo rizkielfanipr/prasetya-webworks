@@ -3,6 +3,8 @@ import { content, type Locale } from '../../i18n/content';
 import { homePath } from '../../data/templates';
 import { site } from '../../config/site';
 import { navLinks } from '../../config/navigation';
+import AnnouncementBar from './AnnouncementBar.astro';
+import { whatsappUrl } from '../../scripts/whatsapp';
 
 interface Props {
 	locale: Locale;
@@ -12,29 +14,42 @@ interface Props {
 	onHome?: boolean;
 	/** Show the "Mitra" link (only while the partners section is visible). */
 	showPartners?: boolean;
+	/** Show the announcement bar from site.announcement; off where it would distract, such as the order form. */
+	announcement?: boolean;
+	/** Order form: only the logo, language and a WhatsApp help link, so no menu pulls the customer out mid-form. */
+	checkout?: boolean;
 }
 
-const { locale, alternates, onHome = false, showPartners = false } = Astro.props;
+const { locale, alternates, onHome = false, showPartners = false, announcement = true, checkout = false } = Astro.props;
 const t = content[locale];
 const base = onHome ? '' : homePath(locale);
-const links = navLinks(locale, showPartners);
+const links = navLinks(locale, base, showPartners);
+// The catalog link is marked as the current page on any catalog page (categories and pagination included).
+const isCurrent = (href: string) => !href.includes('#') && Astro.url.pathname.startsWith(href);
 const languages = (['id', 'en'] as Locale[]).map((code) => ({
 	label: code.toUpperCase(),
 	href: alternates[code],
 	active: code === locale,
 }));
+const helpHref = whatsappUrl(t.order.summary.helpMessage.replace('{site}', site.name));
 ---
 
-<header class="site-header" data-site-header>
+{announcement && <AnnouncementBar locale={locale} />}
+
+<header class:list={['site-header', { 'is-checkout': checkout }]} data-site-header>
 	<a class="brand" href={onHome ? '#top' : homePath(locale)} aria-label={`${site.name} — ${onHome ? t.footer.back : t.catalog.home}`}>
 		<img src={site.logo} alt={site.name} width="211" height="64" />
 	</a>
 
-	<nav class="desktop-nav" aria-label="Main navigation">
-		{links.map((link) => (
-			<a href={`${base}${link.hash}`}>{link.label}</a>
-		))}
-	</nav>
+	{!checkout && (
+		<nav class="desktop-nav" aria-label="Main navigation">
+			{links.map((link) => (
+				<a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+					{link.label}
+				</a>
+			))}
+		</nav>
+	)}
 
 	<div class="header-actions">
 		<nav class="language-switcher" aria-label="Language">
@@ -47,10 +62,16 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 				</>
 			))}
 		</nav>
-		<a class="header-cta" href={`${base}#contact`}>
-			<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-			<span>{t.nav.consultation}</span>
-		</a>
+		{checkout ? (
+			<a class="header-help" href={helpHref} target="_blank" rel="noopener">
+				<i class="fa-brands fa-whatsapp" aria-hidden="true" />
+				{t.nav.help}
+			</a>
+		) : (
+			<a class="header-cta" href={`${base}#packages`}>
+				<span>{t.nav.order}</span>
+			</a>
+		)}
 	</div>
 
 	<div class="mobile-actions">
@@ -64,24 +85,30 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 				</>
 			))}
 		</nav>
-		<details class="mobile-nav">
-			<summary aria-label={t.nav.menu}>
-				<span class="hamburger-icon" aria-hidden="true">
-					<i></i>
-					<i></i>
-					<i></i>
-				</span>
-			</summary>
-			<div class="mobile-panel">
-				{links.map((link) => (
-					<a href={`${base}${link.hash}`}>{link.label}</a>
-				))}
-				<a href={`${base}#contact`}>
-					<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-					<span>{t.nav.consultation}</span>
-				</a>
-			</div>
-		</details>
+		{checkout ? (
+			<a class="header-help" href={helpHref} target="_blank" rel="noopener" aria-label={t.nav.help}>
+				<i class="fa-brands fa-whatsapp" aria-hidden="true" />
+				{t.nav.helpShort}
+			</a>
+		) : (
+			<details class="mobile-nav">
+				<summary aria-label={t.nav.menu}>
+					<span class="hamburger-icon" aria-hidden="true">
+						<i></i>
+						<i></i>
+						<i></i>
+					</span>
+				</summary>
+				<div class="mobile-panel">
+					{links.map((link) => (
+						<a href={link.href} aria-current={isCurrent(link.href) ? 'page' : undefined}>
+							{link.label}
+						</a>
+					))}
+					<a href={`${base}#packages`}>{t.nav.order}</a>
+				</div>
+			</details>
+		)}
 	</div>
 </header>
 
@@ -101,7 +128,8 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 	.site-header {
 		position: fixed;
 		z-index: 30;
-		inset: 0 0 auto;
+		/* Sits below the announcement bar until the page scrolls it away (set by AnnouncementBar). */
+		inset: var(--announcement-offset, 0px) 0 auto;
 		height: var(--header-height);
 		padding: 0 clamp(1.2rem, 4vw, 4.5rem);
 		display: grid;
@@ -158,6 +186,15 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 
 	.desktop-nav a:hover {
 		opacity: 1;
+	}
+
+	/* The current page keeps full strength and an underline, so it reads as "you are here" without relying on colour. */
+	.desktop-nav a[aria-current='page'] {
+		opacity: 1;
+		text-decoration: underline;
+		text-decoration-color: var(--primary);
+		text-decoration-thickness: 2px;
+		text-underline-offset: 6px;
 	}
 
 	.header-actions {
@@ -228,9 +265,41 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 		transform: translateY(-1px);
 	}
 
-	.header-cta i {
-		font-size: 0.98rem;
-		line-height: 1;
+	.site-header.is-checkout {
+		grid-template-columns: 1fr auto;
+	}
+
+	.header-help {
+		min-height: 40px;
+		padding: 0 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--foreground);
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 12px;
+		font-size: 0.8rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			border-color 0.2s,
+			background 0.2s;
+	}
+
+	.header-help:hover {
+		background: var(--secondary);
+		border-color: rgba(255, 81, 0, 0.35);
+	}
+
+	.header-help:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	.header-help i {
+		color: #1a8f4c;
+		font-size: 1rem;
 	}
 
 	.mobile-actions {
@@ -354,7 +423,13 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 		transform: translateX(3px);
 	}
 
-	/* Last item is the consultation call to action. */
+	.mobile-panel a[aria-current='page'] {
+		color: var(--foreground);
+		background: var(--secondary);
+		font-weight: 700;
+	}
+
+	/* Last item is the order call to action. */
 	.mobile-panel > a:last-of-type {
 		display: flex;
 		align-items: center;
@@ -363,11 +438,6 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 		color: var(--primary-foreground);
 		background: var(--blue);
 		font-weight: 700;
-	}
-
-	.mobile-panel > a:last-of-type i {
-		font-size: 1rem;
-		line-height: 1;
 	}
 
 	.mobile-panel > a:last-of-type:hover {
@@ -415,6 +485,9 @@ const languages = (['id', 'en'] as Locale[]).map((code) => ({
 	}
 
 	@media (prefers-reduced-motion: reduce) {
+		.header-help {
+			transition: none;
+		}
 		.site-header {
 			animation: none !important;
 			transition: none !important;

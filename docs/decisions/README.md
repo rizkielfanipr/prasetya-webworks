@@ -18,6 +18,7 @@ Setiap ADR mencatat **satu** keputusan teknis: konteks, keputusan, dan konsekuen
 | [0012](0012-online-payment-through-platform.md) | Pembayaran online lewat Prasetya Platform | Proposed |
 | [0013](0013-domain-availability-via-rdap.md) | Cek ketersediaan domain lewat RDAP | Accepted |
 | [0014](0014-static-site-on-vps.md) | Website dilayani dari VPS Prasetya Platform | Accepted |
+| [0015](0015-order-configurator.md) | Konfigurator pesanan dengan konfirmasi WhatsApp | Accepted |
 
 ## Menulis ADR baru
 

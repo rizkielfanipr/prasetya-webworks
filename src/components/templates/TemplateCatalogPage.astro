@@ -8,6 +8,7 @@ import TemplateCard from './TemplateCard.astro';
 import CtaBanner from '../ui/CtaBanner.astro';
 import { content, type Locale } from '../../i18n/content';
 import { site } from '../../config/site';
+import { packageIdFor } from '../../data/order-options';
 import {
 	CATALOG_PAGE_SIZE,
 	catalogItems,
@@ -44,6 +45,12 @@ const metaDescription = (categoryLabel ? c.metaDescriptionCategory : c.metaDescr
 	.replace('{price}', t.packages[0].price);
 const alternates = { id: catalogPath('id', category, page), en: catalogPath('en', category, page) };
 const intro = t.templatesIntro;
+// Package chosen on the pricing cards (?package=starter), shown above the catalog so the visitor knows what they are choosing for.
+// Packages that can be ordered from the catalog (the custom package goes through a consultation instead).
+const packageOptions = t.packages.flatMap((item) => {
+	const id = packageIdFor(item.code);
+	return id ? [{ id, name: item.name, price: item.price }] : [];
+});
 const count = templatesIn(category).length;
 const status = categoryLabel
 	? c.statusCategory.replace('{count}', String(count)).replace('{category}', categoryLabel)
@@ -100,6 +107,23 @@ const filters = [
 		</header>
 
 		<div class="catalog-container catalog-body">
+			<section class="catalog-package" aria-labelledby="catalog-package-label" data-package-notice hidden>
+				<p class="package-label" id="catalog-package-label">
+					{c.packageLabel}
+				</p>
+				<div class="package-switch" role="group" aria-labelledby="catalog-package-label">
+					{packageOptions.map((item) => (
+						<button type="button" aria-pressed="false" data-package-option={item.id}>
+							{item.name}
+							<span>{item.price}</span>
+						</button>
+					))}
+				</div>
+				<p class="package-note">
+					{c.packageNote}
+					<a href={`${home}#packages`}>{c.packageCompare}</a>
+				</p>
+			</section>
 			<form
 				class="catalog-toolbar"
 				role="search"
@@ -171,6 +195,33 @@ const filters = [
 <script>
 	import { initTemplateSearch } from '../../scripts/template-search';
 
+	import { loadDraft, saveDraft } from '../../scripts/order-draft';
+	import { isPackageId } from '../../data/order-options';
+
+	// ?package= from the pricing cards is remembered, so pagination, filters and "Use this design" keep it.
+	const requested = new URLSearchParams(window.location.search).get('package');
+	const draft = loadDraft();
+	if (isPackageId(requested) && draft.packageId !== requested) saveDraft({ ...draft, packageId: requested });
+	const notice = document.querySelector<HTMLElement>('[data-package-notice]');
+	const options = Array.from(notice?.querySelectorAll<HTMLButtonElement>('[data-package-option]') ?? []);
+
+	// Marks the chosen package; switching here updates the order draft, so "Use this design" keeps the new choice.
+	function showPackage(id: string | undefined) {
+		if (!notice || !options.some((button) => button.dataset.packageOption === id)) return;
+		options.forEach((button) => button.setAttribute('aria-pressed', String(button.dataset.packageOption === id)));
+		notice.hidden = false;
+	}
+
+	options.forEach((button) =>
+		button.addEventListener('click', () => {
+			const id = button.dataset.packageOption;
+			if (!isPackageId(id)) return;
+			saveDraft({ ...loadDraft(), packageId: id });
+			showPackage(id);
+		}),
+	);
+	showPackage(isPackageId(requested) ? requested : draft.packageId);
+
 	const search = document.querySelector<HTMLElement>('[data-template-search]');
 	if (search) initTemplateSearch(search);
 
@@ -194,6 +245,101 @@ const filters = [
 			radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1.5px) 0 0 / 22px 22px,
 			var(--background);
 		border-bottom: 1px solid var(--border);
+	}
+
+	.catalog-package {
+		margin: 0 0 1.5rem;
+		padding: 0.6rem 0.6rem 0.6rem 1.1rem;
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.6rem 1rem;
+		background: var(--secondary);
+		border-radius: 14px;
+	}
+
+	.catalog-package[hidden] {
+		display: none;
+	}
+
+	.catalog-package p {
+		margin: 0;
+	}
+
+	.package-label {
+		color: var(--foreground);
+		font-size: 0.88rem;
+		font-weight: 600;
+	}
+
+	/* Segmented control: the chosen package is the raised white segment, as in a native picker. */
+	.package-switch {
+		padding: 3px;
+		display: inline-flex;
+		gap: 2px;
+		background: var(--accent);
+		border-radius: 10px;
+	}
+
+	.package-switch button {
+		min-height: 38px;
+		padding: 0 0.9rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.45rem;
+		color: var(--foreground);
+		background: transparent;
+		border: 0;
+		border-radius: 8px;
+		cursor: pointer;
+		font: inherit;
+		font-size: 0.85rem;
+		font-weight: 600;
+		white-space: nowrap;
+		transition:
+			background-color 0.2s ease,
+			box-shadow 0.2s ease;
+	}
+
+	.package-switch button span {
+		color: var(--muted);
+		font-variant-numeric: tabular-nums;
+		font-weight: 500;
+	}
+
+	.package-switch button:hover {
+		background: rgba(255, 255, 255, 0.55);
+	}
+
+	.package-switch button[aria-pressed='true'] {
+		color: var(--blue-deep);
+		background: var(--card);
+		box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+	}
+
+	.package-switch button[aria-pressed='true'] span {
+		color: var(--blue-deep);
+	}
+
+	.package-switch button:focus-visible,
+	.package-note a:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	.package-note {
+		margin-left: auto;
+		color: var(--muted);
+		font-size: 0.82rem;
+		line-height: 1.5;
+	}
+
+	.package-note a {
+		margin-left: 0.35rem;
+		color: var(--blue-deep);
+		font-weight: 700;
+		text-underline-offset: 3px;
+		white-space: nowrap;
 	}
 
 	.breadcrumb {
@@ -413,6 +559,34 @@ const filters = [
 		}
 		.catalog-eyebrow {
 			letter-spacing: 0.1em;
+		}
+
+		.catalog-package {
+			padding: 0.85rem;
+		}
+
+		.package-switch {
+			width: 100%;
+		}
+
+		.package-switch button {
+			min-height: 44px;
+			padding: 0 0.5rem;
+			flex: 1 1 0;
+			flex-direction: column;
+			justify-content: center;
+			gap: 0;
+			line-height: 1.25;
+		}
+
+		.package-note {
+			margin-left: 0;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.package-switch button {
+			transition: none;
 		}
 	}
 </style>

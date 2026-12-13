@@ -2,6 +2,7 @@
 import { content, type Locale } from '../../i18n/content';
 import { site } from '../../config/site';
 import { navLinks } from '../../config/navigation';
+import { legalPath } from '../../data/templates';
 import { whatsappUrl } from '../../scripts/whatsapp';
 
 interface Props {
@@ -14,7 +15,7 @@ interface Props {
 
 const { locale, home = '', showPartners = false } = Astro.props;
 const t = content[locale];
-const links = navLinks(locale, showPartners);
+const links = navLinks(locale, home, showPartners);
 // 628995449805 → +62 899-5449-805
 const phone = site.whatsapp.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '+$1 $2-$3-$4');
 ---
@@ -45,16 +46,21 @@ const phone = site.whatsapp.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '+$1 $2-$3-$
 			<ul>
 				{links.map((link) => (
 					<li>
-						<a href={`${home}${link.hash}`}>{link.label}</a>
+						<a href={link.href}>{link.label}</a>
 					</li>
 				))}
 			</ul>
 		</nav>
 		<div>
 			<h2>{t.footer.contact}</h2>
-			<p class="footer-company">{site.name}</p>
-			<p>{t.footer.location}</p>
 			<ul class="footer-contact">
+				<li class="footer-location">
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M12 21s-7-6.1-7-11.5a7 7 0 0 1 14 0C19 14.9 12 21 12 21z"></path>
+						<circle cx="12" cy="9.5" r="2.5"></circle>
+					</svg>
+					<span>{t.footer.location}</span>
+				</li>
 				<li>
 					<a href={whatsappUrl(t.contact.message.replace('{site}', site.name))} target="_blank" rel="noopener">
 						<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
@@ -77,6 +83,10 @@ const phone = site.whatsapp.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '+$1 $2-$3-$
 		<span>
 			© {new Date().getFullYear()} {site.name}. {t.footer.rights}
 		</span>
+		<nav class="footer-legal" aria-label={t.footer.legal}>
+			<a href={legalPath(locale, 'terms')}>{t.legal.terms.title}</a>
+			<a href={legalPath(locale, 'privacy')}>{t.legal.privacy.title}</a>
+		</nav>
 		<a href="#top">{t.footer.back} ↑</a>
 	</div>
 </footer>
@@ -151,6 +161,12 @@ const phone = site.whatsapp.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '+$1 $2-$3-$
 		color: var(--primary-foreground);
 	}
 
+	.footer-legal {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 1.5rem;
+	}
+
 	.footer-main .footer-social {
 		margin-top: 1.5rem;
 		display: flex;
@@ -176,16 +192,22 @@ const phone = site.whatsapp.replace(/^(\d{2})(\d{3})(\d{4})(\d+)$/, '+$1 $2-$3-$
 		border-color: var(--primary);
 	}
 
-	.footer-main .footer-company {
-		margin-bottom: 0.35rem;
-		color: var(--primary-foreground);
-		font-weight: 600;
-	}
-
 	.footer-main .footer-contact {
-		margin-top: 1.1rem;
 		display: grid;
 		gap: 0.75rem;
+	}
+
+	/* The address wraps to two lines, so its icon sits on the first line instead of the middle. */
+	.footer-location {
+		display: flex;
+		align-items: flex-start;
+		gap: 0.7rem;
+		font-size: 0.9rem;
+		line-height: 1.6;
+	}
+
+	.footer-location svg {
+		margin-top: 0.15rem;
 	}
 
 	.footer-contact a {

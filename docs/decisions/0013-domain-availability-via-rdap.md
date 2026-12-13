@@ -2,7 +2,7 @@
 
 ## Status
 
-Accepted — 4 November 2026.
+Superseded by [0015](0015-order-configurator.md) — 13 Desember 2026. Sebelumnya Accepted — 4 November 2026.
 
 ## Konteks
 
