@@ -463,8 +463,14 @@ export function initOrderConfigurator(root: HTMLElement) {
 		status.textContent = t.review.sent;
 	});
 
-	$('[data-order-reset]')!.addEventListener('click', (event) => {
-		if (!window.confirm((event.currentTarget as HTMLElement).dataset.confirm ?? '')) return;
+	const resetDialog = $<HTMLDialogElement>('[data-reset-dialog]')!;
+	$('[data-order-reset]')!.addEventListener('click', () => resetDialog.showModal());
+	// A click on the backdrop lands on the dialog itself, not on its form.
+	resetDialog.addEventListener('click', (event) => {
+		if (event.target === resetDialog) resetDialog.close('cancel');
+	});
+	resetDialog.addEventListener('close', () => {
+		if (resetDialog.returnValue !== 'confirm') return;
 		clearDraft();
 		window.location.href = window.location.pathname;
 	});
