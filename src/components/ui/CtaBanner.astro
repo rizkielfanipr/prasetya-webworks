@@ -214,9 +214,30 @@ const { id, eyebrow, title, emphasis, titleEnd = '', description, primary, whats
 			border-radius: var(--radius);
 		}
 
+		.cta-banner h2 {
+			font-size: clamp(1.55rem, 6.8vw, 1.95rem);
+		}
+
+		.cta-description {
+			font-size: 0.9rem;
+		}
+
+		.cta-primary,
+		.cta-secondary {
+			min-height: 52px;
+			font-size: 0.9rem;
+		}
+
+		.cta-arrow {
+			width: 34px;
+			height: 34px;
+		}
+
 		.cta-actions {
+			margin-top: 1.75rem;
 			flex-direction: column;
 			align-items: stretch;
+			gap: 0.75rem;
 		}
 
 		.cta-primary {

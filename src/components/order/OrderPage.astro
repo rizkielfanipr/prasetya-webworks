@@ -152,12 +152,27 @@ const reviewSections = [
 								<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
 								{t.summary.helpLink}
 							</a>
-							<button class="summary-reset" type="button" data-order-reset data-confirm={t.summary.resetConfirm}>
+							<button class="summary-reset" type="button" data-order-reset aria-haspopup="dialog">
 								{t.summary.reset}
 							</button>
 						</div>
 					</div>
 				</aside>
+
+				<dialog class="confirm-dialog" aria-labelledby="reset-title" aria-describedby="reset-text" data-reset-dialog>
+					<form method="dialog">
+						<h2 id="reset-title">{t.summary.resetTitle}</h2>
+						<p id="reset-text">{t.summary.resetConfirm}</p>
+						<div class="confirm-actions">
+							<button class="btn btn-outline" value="cancel" autofocus>
+								{t.summary.resetCancel}
+							</button>
+							<button class="btn btn-danger" value="confirm">
+								{t.summary.resetAction}
+							</button>
+						</div>
+					</form>
+				</dialog>
 
 				<div class="order-main">
 					<section class="order-blocker" data-blocker="package" aria-labelledby="blocker-package-title" hidden>
@@ -579,11 +594,11 @@ const reviewSections = [
 								<span>{t.summary.total}</span>
 								<strong data-summary-total-mobile>—</strong>
 							</p>
-							<button class="btn btn-outline" type="button" data-step-back>
+							<button class="btn btn-outline" type="button" data-step-back aria-label={t.back}>
 								<svg viewBox="0 0 24 24" aria-hidden="true">
 									<path d={icon.back}></path>
 								</svg>
-								{t.back}
+								<span class="back-label">{t.back}</span>
 							</button>
 							<button class="btn btn-primary" type="button" data-step-next data-next={t.next} data-skip={t.skipAddons}>
 								<span data-step-next-label>{t.next}</span>
@@ -591,9 +606,12 @@ const reviewSections = [
 									<path d={icon.next}></path>
 								</svg>
 							</button>
-							<button class="btn btn-primary" type="submit" data-submit hidden>
+							<button class="btn btn-primary" type="submit" data-submit hidden aria-label={t.review.submit}>
 								<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
-								{t.review.submit}
+								<span class="submit-label">{t.review.submit}</span>
+								<span class="submit-label-short" aria-hidden="true">
+									{t.review.submitShort}
+								</span>
 							</button>
 						</div>
 						<p class="order-status" role="status" aria-live="polite" data-order-status></p>
@@ -943,6 +961,57 @@ const reviewSections = [
 
 	.summary-reset:hover {
 		color: var(--destructive);
+	}
+
+	.confirm-dialog {
+		width: min(100% - 2rem, 420px);
+		margin: auto;
+		padding: 1.75rem;
+		color: var(--foreground);
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+		box-shadow: 0 24px 48px -12px rgba(15, 23, 42, 0.25);
+	}
+
+	.confirm-dialog[open] {
+		animation: dialog-in 0.2s ease-out;
+	}
+
+	.confirm-dialog::backdrop {
+		background: rgba(15, 23, 42, 0.5);
+	}
+
+	.confirm-dialog h2 {
+		margin: 0;
+		font-family: var(--font-display);
+		font-size: 1.3rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+	}
+
+	.confirm-dialog p {
+		margin: 0.6rem 0 0;
+		color: var(--muted);
+		font-size: 0.92rem;
+		line-height: 1.6;
+	}
+
+	.confirm-actions {
+		margin-top: 1.5rem;
+		display: flex;
+		justify-content: flex-end;
+		gap: 0.75rem;
+	}
+
+	.btn-danger {
+		color: var(--destructive-foreground);
+		background: var(--destructive);
+		border: 1px solid var(--destructive);
+	}
+
+	.btn-danger:hover {
+		background: #912018;
 	}
 
 	/* ---- Blockers ---- */
@@ -2036,6 +2105,10 @@ const reviewSections = [
 		display: none;
 	}
 
+	.submit-label-short {
+		display: none;
+	}
+
 	.order-status {
 		margin: 0.85rem 0 0;
 		color: var(--success);
@@ -2052,6 +2125,18 @@ const reviewSections = [
 		from {
 			opacity: 0.35;
 			transform: translateY(8px);
+		}
+
+		to {
+			opacity: 1;
+			transform: none;
+		}
+	}
+
+	@keyframes dialog-in {
+		from {
+			opacity: 0;
+			transform: translateY(12px);
 		}
 
 		to {
@@ -2176,8 +2261,24 @@ const reviewSections = [
 			padding: 1.25rem;
 		}
 
+		.order-head h1 {
+			font-size: clamp(1.5rem, 6.6vw, 1.9rem);
+		}
+
 		.order-step h2 {
-			font-size: 1.45rem;
+			font-size: 1.25rem;
+		}
+
+		.order-blocker h2 {
+			font-size: 1.2rem;
+		}
+
+		.blocker-package {
+			padding: 1rem;
+		}
+
+		.order-blocker .blocker-price {
+			font-size: 1.35rem;
 		}
 
 		.stepper {
@@ -2221,6 +2322,17 @@ const reviewSections = [
 
 		.addon {
 			padding: 0.75rem 0.85rem;
+			flex-wrap: wrap;
+			row-gap: 0.6rem;
+		}
+
+		/* Quantity controls drop below the name so it is not squeezed into three lines. */
+		.addon .addon-text {
+			flex: 1 1 12rem;
+		}
+
+		.addon .stepper-input {
+			margin-left: auto;
 		}
 
 		.addon-max {
@@ -2238,18 +2350,56 @@ const reviewSections = [
 		.actions .btn {
 			flex: 1 1 0;
 			padding-inline: 0.75rem;
+			font-size: 0.9rem;
+		}
+
+		/* Back is icon-only on phones so the primary action keeps one line. */
+		.actions .btn-outline {
+			width: 52px;
+			flex: 0 0 52px;
+			padding-inline: 0;
+		}
+
+		.back-label,
+		.submit-label {
+			display: none;
+		}
+
+		.submit-label-short {
+			display: inline;
 		}
 
 		.actions .btn-primary {
 			margin-left: 0;
-			flex-grow: 2;
+		}
+
+		/* On phones the dialog becomes a bottom sheet, buttons in thumb reach. */
+		.confirm-dialog {
+			width: 100%;
+			max-width: none;
+			margin: auto 0 0;
+			padding: 1.5rem 1.25rem calc(1.25rem + env(safe-area-inset-bottom));
+			border-radius: var(--radius) var(--radius) 0 0;
+		}
+
+		.confirm-dialog h2 {
+			font-size: 1.2rem;
+		}
+
+		.confirm-actions {
+			flex-direction: column-reverse;
+		}
+
+		.confirm-actions .btn {
+			width: 100%;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
 		.order-step:not([hidden]),
 		.upgrade,
-		.skeleton {
+		.skeleton,
+		.confirm-dialog[open] {
 			animation: none;
 		}
 
