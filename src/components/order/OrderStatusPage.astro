@@ -18,7 +18,7 @@ const helpMessage = t.helpMessage.replace('{site}', site.name);
 ---
 
 <Layout lang={locale} title={`${t.metaTitle} — ${site.name}`} description={t.metaDescription} alternates={alternates} noindex>
-	<SiteHeader locale={locale} alternates={alternates} />
+	<SiteHeader locale={locale} alternates={alternates} announcement={false} />
 
 	<main class="status-page" id="top">
 		<div class="status-card" id="order-status" data-locale={locale} data-en-path={orderStatusPath('en')} aria-live="polite">

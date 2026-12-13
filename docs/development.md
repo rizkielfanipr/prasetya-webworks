@@ -15,7 +15,8 @@
 | `npm run format` | Rapikan format semua file dengan Prettier |
 | `npm run lint` | ESLint (JS/TS di `.ts` dan `.astro`) + Stylelint (CSS) |
 | `npm run check` | Type check seluruh project (`.ts` dan `.astro`) |
-| `npm run validate` | **Gabungan:** cek format + lint + type check. **Harus lolos.** CI menjalankannya sebelum build, dan kalau gagal, deploy berhenti |
+| `npm test` | Unit test logika pesanan (`src/**/*.test.ts`, Node test runner bawaan, tanpa dependency) |
+| `npm run validate` | **Gabungan:** cek format + lint + type check + `npm test`. **Harus lolos.** CI menjalankannya sebelum build, dan kalau gagal, deploy berhenti |
 | `npm run build` | Build produksi ke `dist/` |
 | `npm run preview` | Menyajikan hasil build secara lokal |
 
@@ -96,6 +97,9 @@ Template itu otomatis mendapat tombol **Live preview** (membuka `<previewBaseUrl
 ### Mengubah jumlah template per halaman
 - Katalog: `CATALOG_PAGE_SIZE` di `src/data/templates.ts`.
 - Home: `previewSize` di `src/components/home/TemplatesSection.astro`.
+
+### Mengganti bar pengumuman
+Di `src/config/site.ts`, atur `announcement.variant`: `'consult'` (konsultasi WhatsApp), `'speed'` (1–3 hari kerja), `'promo'` (wajib isi `promoUntil` dengan tanggal terakhir promo, `YYYY-MM-DD`; bar hilang sendiri setelah tanggal itu), atau `null` untuk mematikan. Teksnya di `announcement` pada `src/i18n/content.ts`. Bar tampil di home dan katalog, tidak di halaman order. Pengunjung yang menutupnya tidak melihatnya lagi sampai varian atau tanggal promo diganti. Pakai `'promo'` hanya bila harga normalnya memang berlaku.
 
 ### Menampilkan section mitra
 Di `src/components/home/HomePage.astro`, ubah `const showPartners = false;` menjadi `true`, lalu ganti logo placeholder di `PartnersSection.astro` dengan logo klien asli. Link menu "Mitra" di header dan footer ikut muncul.

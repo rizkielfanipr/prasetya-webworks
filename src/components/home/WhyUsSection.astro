@@ -1,0 +1,155 @@
+---
+import SectionIntro from '../ui/SectionIntro.astro';
+import { content, type Locale } from '../../i18n/content';
+
+interface Props {
+	locale: Locale;
+}
+
+const t = content[Astro.props.locale].whyUs;
+// Lucide icons (ISC licence) as path data: palette, monitor-smartphone, search, receipt-text, settings, headset.
+const icons: Record<string, string[]> = {
+	palette: [
+		'M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.93 0 1.65-.75 1.65-1.69 0-.44-.18-.84-.44-1.13-.29-.29-.44-.65-.44-1.13a1.64 1.64 0 0 1 1.67-1.67h2c3.05 0 5.56-2.5 5.56-5.55C21.97 6.01 17.46 2 12 2z',
+		'M13.5 6.5h.01M17.5 10.5h.01M8.5 7.5h.01M6.5 12.5h.01',
+	],
+	devices: [
+		'M18 8V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h8',
+		'M10 15v4M7 19h5',
+		'M18 12h2a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2h-2a2 2 0 0 1-2-2v-6a2 2 0 0 1 2-2z',
+	],
+	search: ['M11 3a8 8 0 1 0 0 16 8 8 0 0 0 0-16z', 'm21 21-4.3-4.3'],
+	receipt: ['M4 2v20l2-1 2 1 2-1 2 1 2-1 2 1 2-1 2 1V2l-2 1-2-1-2 1-2-1-2 1-2-1-2 1z', 'M14 8H8M16 12H8M13 16H8'],
+	settings: [
+		'M12.22 2h-.44a2 2 0 0 0-2 2v.18a2 2 0 0 1-1 1.73l-.43.25a2 2 0 0 1-2 0l-.15-.08a2 2 0 0 0-2.73.73l-.22.38a2 2 0 0 0 .73 2.73l.15.1a2 2 0 0 1 1 1.72v.51a2 2 0 0 1-1 1.74l-.15.09a2 2 0 0 0-.73 2.73l.22.38a2 2 0 0 0 2.73.73l.15-.08a2 2 0 0 1 2 0l.43.25a2 2 0 0 1 1 1.73V20a2 2 0 0 0 2 2h.44a2 2 0 0 0 2-2v-.18a2 2 0 0 1 1-1.73l.43-.25a2 2 0 0 1 2 0l.15.08a2 2 0 0 0 2.73-.73l.22-.39a2 2 0 0 0-.73-2.73l-.15-.08a2 2 0 0 1-1-1.74v-.5a2 2 0 0 1 1-1.74l.15-.09a2 2 0 0 0 .73-2.73l-.22-.38a2 2 0 0 0-2.73-.73l-.15.08a2 2 0 0 1-2 0l-.43-.25a2 2 0 0 1-1-1.73V4a2 2 0 0 0-2-2z',
+		'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6z',
+	],
+	support: [
+		'M3 11h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-5zm0 0a9 9 0 1 1 18 0m0 0v5a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z',
+		'M21 16v2a4 4 0 0 1-4 4h-5',
+	],
+};
+---
+
+<section class="why-us section-pad" id="why-us" aria-labelledby="why-us-title">
+	<div class="why-us-inner">
+		<div class="why-us-intro">
+			<SectionIntro
+				id="why-us-title"
+				layout="stack"
+				eyebrow={t.eyebrow}
+				title={t.title}
+				emphasis={t.emphasis}
+				description={t.description}
+			/>
+		</div>
+		<ul class="why-us-list">
+			{t.features.map((feature) => (
+				<li>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						{icons[feature.icon].map((d) => (
+							<path d={d} />
+						))}
+					</svg>
+					<h3>{feature.title}</h3>
+					<p>{feature.text}</p>
+				</li>
+			))}
+		</ul>
+	</div>
+</section>
+
+<style>
+	.why-us {
+		background: var(--card);
+		border-top: 1px solid var(--border);
+	}
+
+	.why-us-inner {
+		max-width: 1320px;
+		margin: 0 auto;
+		display: grid;
+		grid-template-columns: minmax(0, 4fr) minmax(0, 6fr);
+		align-items: start;
+		gap: clamp(3rem, 7vw, 7rem);
+	}
+
+	/* The intro stays in view while the list scrolls past it on wide screens. */
+	.why-us-intro {
+		position: sticky;
+		top: calc(var(--header-height) + 2rem);
+	}
+
+	/* Two columns of features divided by hairlines, so the list reads as one sheet rather than six cards. */
+	.why-us-list {
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+		column-gap: clamp(2rem, 4vw, 3.5rem);
+		list-style: none;
+	}
+
+	.why-us-list li {
+		min-width: 0;
+		padding: 1.75rem 0 2rem;
+		border-top: 1px solid var(--border);
+	}
+
+	.why-us-list svg {
+		width: 26px;
+		height: 26px;
+		display: block;
+		color: var(--primary);
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.75;
+	}
+
+	.why-us-list h3 {
+		margin: 1.1rem 0 0;
+		color: var(--foreground);
+		font-family: var(--font-display);
+		font-size: 1.15rem;
+		font-weight: 600;
+		letter-spacing: -0.01em;
+		line-height: 1.3;
+	}
+
+	.why-us-list p {
+		max-width: 42ch;
+		margin: 0.55rem 0 0;
+		color: var(--muted);
+		font-size: 0.9rem;
+		line-height: 1.65;
+	}
+
+	@media (max-width: 1000px) {
+		.why-us-inner {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 2.5rem;
+		}
+
+		.why-us-intro {
+			position: static;
+			max-width: 640px;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.why-us-list {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.why-us-list li {
+			padding: 1.4rem 0 1.5rem;
+		}
+
+		.why-us-list h3 {
+			margin-top: 0.9rem;
+			font-size: 1.08rem;
+		}
+	}
+</style>

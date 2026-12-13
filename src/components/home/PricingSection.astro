@@ -1,20 +1,21 @@
 ---
 import SectionIntro from '../ui/SectionIntro.astro';
 import { content, type Locale } from '../../i18n/content';
+import { site } from '../../config/site';
+import { whatsappUrl } from '../../scripts/whatsapp';
+import { catalogPath } from '../../data/templates';
+import { packageIdFor } from '../../data/order-options';
 
 interface Props {
 	locale: Locale;
 }
 
-const t = content[Astro.props.locale];
+const { locale } = Astro.props;
+const t = content[locale];
 const intro = t.pricingIntro;
 
-const packages = t.packages.map((item) => ({
-	...item,
-	popular: 'popular' in item && item.popular,
-	// Domain and hosting come first so every card reads the same way.
-	included: [intro.domain.replace('{domains}', item.domains.join(' / ')), intro.hosting, ...item.features],
-}));
+const packages = t.packages.map((item) => ({ ...item, popular: 'popular' in item && item.popular }));
+const custom = t.customPackage;
 ---
 
 <section class="pricing section-pad" id="packages" aria-labelledby="pricing-title">
@@ -32,53 +33,41 @@ const packages = t.packages.map((item) => ({
 				{item.popular && <p class="pricing-badge">{intro.popular}</p>}
 				<h3>{item.name}</h3>
 				<p class="pricing-tagline">{item.tagline}</p>
-				<p class="pricing-price">{item.price}</p>
+				<p class="pricing-price">
+					<small>{intro.from}</small>
+					{item.price}
+				</p>
 				<ul>
-					{item.included.map((feature) => (
+					{item.features.map((feature) => (
 						<li>
 							<span aria-hidden="true">✓</span>
 							{feature}
 						</li>
 					))}
 				</ul>
-				<dl class="pricing-meta">
-					<div>
-						<dt>{intro.revisions}</dt>
-						<dd>{item.revisions}</dd>
-					</div>
-					<div>
-						<dt>{intro.estimate}</dt>
-						<dd>{item.estimate}</dd>
-					</div>
-				</dl>
-				{/* Opens PackageModal with this package's details. */}
-				<button
-					class="package-select"
-					type="button"
-					data-package-select
-					data-package={JSON.stringify({
-						name: item.name,
-						code: item.code,
-						price: item.price,
-						tagline: item.tagline,
-						features: item.included,
-						domains: item.domains,
-						revisions: item.revisions,
-						estimate: item.estimate,
-					})}
-				>
+				{/* Starts the order: choose a design in the catalog, which remembers this package. */}
+				<a class="package-select" href={`${catalogPath(locale)}?package=${packageIdFor(item.code)}`}>
 					{intro.select} <span aria-hidden="true">↗</span>
-				</button>
+				</a>
 			</article>
 		))}
-	</div>
-	<div class="pricing-terms">
-		<h3>{intro.termsTitle}</h3>
-		<ul>
-			{intro.terms.map((term) => (
-				<li>{term}</li>
-			))}
-		</ul>
+		{/* Custom scope has no fixed price, so it goes to a WhatsApp consultation instead of the order dialog. */}
+		<article class="pricing-card">
+			<h3>{custom.name}</h3>
+			<p class="pricing-tagline">{custom.tagline}</p>
+			<p class="pricing-price">{custom.price}</p>
+			<ul>
+				{custom.features.map((feature) => (
+					<li>
+						<span aria-hidden="true">✓</span>
+						{feature}
+					</li>
+				))}
+			</ul>
+			<a class="package-select" href={whatsappUrl(custom.message.replace('{site}', site.name))} target="_blank" rel="noopener">
+				{custom.cta} <span aria-hidden="true">↗</span>
+			</a>
+		</article>
 	</div>
 </section>
 
@@ -91,7 +80,7 @@ const packages = t.packages.map((item) => ({
 		max-width: 1320px;
 		margin: auto;
 		display: grid;
-		grid-template-columns: repeat(4, minmax(0, 1fr));
+		grid-template-columns: repeat(3, minmax(0, 1fr));
 		gap: 1rem;
 	}
 
@@ -147,7 +136,12 @@ const packages = t.packages.map((item) => ({
 	}
 
 	.pricing-price {
+		/* Bottom-aligned with room for the "Mulai" line, so Custom Pricing sits level with the other prices. */
+		min-height: 4.8rem;
 		margin: 1.25rem 0 0;
+		display: flex;
+		flex-direction: column;
+		justify-content: flex-end;
 		padding-bottom: 1.25rem;
 		color: var(--foreground);
 		border-bottom: 1px solid var(--border);
@@ -156,6 +150,16 @@ const packages = t.packages.map((item) => ({
 		font-weight: 700;
 		letter-spacing: -0.03em;
 		line-height: 1.1;
+	}
+
+	.pricing-price small {
+		display: block;
+		margin-bottom: 0.2rem;
+		color: var(--muted);
+		font-family: var(--font-sans);
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0;
 	}
 
 	.pricing-card ul {
@@ -178,31 +182,9 @@ const packages = t.packages.map((item) => ({
 		font-weight: 700;
 	}
 
-	.pricing-meta {
-		margin: auto 0 1.25rem;
-		padding: 0.85rem 1rem;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.75rem;
-		background: var(--background);
-		border-radius: 12px;
-	}
-
-	.pricing-meta dt {
-		color: var(--muted);
-		font-size: 0.68rem;
-		font-weight: 600;
-	}
-
-	.pricing-meta dd {
-		margin: 0.15rem 0 0;
-		color: var(--foreground);
-		font-size: 0.8rem;
-		font-weight: 700;
-	}
-
 	.package-select {
 		width: 100%;
+		margin-top: auto;
 		padding: 0.85rem 0.95rem;
 		display: flex;
 		justify-content: space-between;
@@ -212,6 +194,7 @@ const packages = t.packages.map((item) => ({
 		border-radius: 12px;
 		cursor: pointer;
 		font-size: 0.68rem;
+		text-decoration: none;
 		font-weight: 700;
 		letter-spacing: 0.09em;
 		text-transform: uppercase;
@@ -237,54 +220,16 @@ const packages = t.packages.map((item) => ({
 		transform: translate3d(3px, -2px, 0);
 	}
 
-	.pricing-terms {
-		max-width: 1320px;
-		margin: 2rem auto 0;
-		padding: 1.4rem 1.6rem;
-		background: var(--background);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-	}
-
-	.pricing-terms h3 {
-		margin: 0 0 0.75rem;
-		color: var(--foreground);
-		font-family: var(--font-display);
-		font-size: 0.95rem;
-		font-weight: 600;
-	}
-
-	.pricing-terms ul {
-		margin: 0;
-		padding-left: 1.1rem;
-		display: grid;
-		grid-template-columns: repeat(2, minmax(0, 1fr));
-		gap: 0.5rem 2.5rem;
-		color: var(--muted);
-		font-size: 0.78rem;
-		line-height: 1.6;
-	}
-
-	@media (max-width: 1000px) {
-		.pricing-grid {
-			grid-template-columns: repeat(2, minmax(0, 1fr));
-			gap: 1.75rem 1rem;
-		}
-	}
-
 	@media (max-width: 800px) {
-		.pricing-terms ul {
+		.pricing-grid {
+			max-width: 560px;
 			grid-template-columns: minmax(0, 1fr);
+			gap: 1.75rem;
 		}
 	}
 
 	@media (max-width: 560px) {
-		.pricing-grid {
-			grid-template-columns: minmax(0, 1fr);
-		}
-
-		.pricing-card,
-		.pricing-terms {
+		.pricing-card {
 			padding: 1.4rem 1.25rem;
 		}
 

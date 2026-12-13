@@ -1,6 +1,6 @@
 # Prasetya Webworks
 
-Website company profile dan katalog template untuk **Prasetya Webworks**, jasa pembuatan website untuk UMKM dan bisnis.
+Website company profile dan katalog template untuk **Prasetya Webworks**, jasa pembuatan website untuk bisnis, brand, dan organisasi.
 
 - **Produksi:** https://prasetyawebworks.web.id (ID) · https://prasetyawebworks.web.id/en/ (EN)
 - **Live preview template (WordPress):** https://preview.prasetyawebworks.web.id

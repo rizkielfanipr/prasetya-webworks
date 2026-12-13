@@ -22,6 +22,11 @@ export const site = {
 	satamu: { url: 'https://satamu.prasetyawebworks.web.id', mark: '/images/satamu-mark.svg' },
 	/** WordPress Multisite that hosts the live template demos (see docs/wordpress-preview.md). */
 	previewBaseUrl: 'https://preview.prasetyawebworks.web.id',
+	/**
+	 * Bar above the header on home and catalog pages: 'consult', 'promo' or 'speed' (copy in content.ts `announcement`), or null for none.
+	 * 'promo' needs promoUntil (YYYY-MM-DD, last day of the promo) and hides itself after that day.
+	 */
+	announcement: { variant: 'consult' as 'consult' | 'promo' | 'speed' | null, promoUntil: '' },
 	/** Prasetya Platform API. Empty turns online payment off, leaving WhatsApp orders only (see ADR 0012). */
 	platformApiUrl: (import.meta.env.PUBLIC_PLATFORM_API_URL ?? '') as string,
 } as const;

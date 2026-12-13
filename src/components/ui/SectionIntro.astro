@@ -1,7 +1,8 @@
 ---
 /**
  * Section heading: "<title> <em>emphasis</em>" with an optional description.
- * `center` stacks everything centered; `split` puts a lined eyebrow above a left heading and a right description.
+ * `center` stacks everything centered; `split` puts a lined eyebrow above a left heading and a right description;
+ * `stack` is `split` with the description under the heading, for a section whose content sits beside the intro.
  */
 interface Props {
 	/** id of the heading, referenced by the section's aria-labelledby. */
@@ -10,7 +11,7 @@ interface Props {
 	emphasis: string;
 	description?: string;
 	eyebrow?: string;
-	layout?: 'center' | 'split';
+	layout?: 'center' | 'split' | 'stack';
 	/** Heading level: h2 inside a page, h1 when the intro is the page's own title. */
 	level?: 'h1' | 'h2';
 }
@@ -20,8 +21,8 @@ const Heading = level;
 // Astro drops the plain space between text and <em> inside a dynamic tag, so the title carries its own trailing space.
 ---
 
-{layout === 'split' ? (
-	<header class="section-intro section-intro--split">
+{layout !== 'center' ? (
+	<header class:list={['section-intro', 'section-intro--split', { 'section-intro--stack': layout === 'stack' }]}>
 		{eyebrow && (
 			<p class="eyebrow">
 				<span aria-hidden="true" />
@@ -131,6 +132,15 @@ const Heading = level;
 		margin: 0 0 0.25rem;
 		font-size: clamp(0.9rem, 1.25vw, 1.08rem);
 		line-height: 1.7;
+	}
+
+	.section-intro--stack {
+		margin: 0;
+	}
+
+	.section-intro--stack .split-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 1.25rem;
 	}
 
 	@media (max-width: 1000px) {

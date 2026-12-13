@@ -7,6 +7,15 @@ interface Props {
 }
 
 const t = content[Astro.props.locale].workProcess;
+// One stroke icon per step, in step order (24px grid, drawn inline so no icon font is needed).
+const icons = [
+	'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+	'M9 4h6v3H9zM8 5.5H6v14.5h12V5.5h-2M9 13l2 2 4-4',
+	'M3 6h18v12H3zM3 10h18M7 15h4',
+	'M4 20h4l11-11-4-4L4 16v4zM13.5 6.5l4 4',
+	'M8 11a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM11 13l9-9M16.5 7.5l3 3M14 10l2 2',
+	'M4 12l16-8-6 16-3-7-7-1zM11 13l9-9',
+];
 ---
 
 <section class="work-process section-pad" id="process" aria-labelledby="process-title">
@@ -14,10 +23,15 @@ const t = content[Astro.props.locale].workProcess;
 	<ol class="process-timeline">
 		{t.steps.map((step, index) => (
 			<li>
-				<div class="step-marker" aria-hidden="true">
-					{String(index + 1).padStart(2, '0')}
-				</div>
+				<span class="step-node" aria-hidden="true">
+					<svg viewBox="0 0 24 24">
+						<path d={icons[index]} />
+					</svg>
+				</span>
 				<div class="step-copy">
+					<span class="step-number" aria-hidden="true">
+						{String(index + 1).padStart(2, '0')}
+					</span>
 					<h3>{step.title}</h3>
 					<p>{step.description}</p>
 					{step.note && <small>{step.note}</small>}
@@ -25,6 +39,11 @@ const t = content[Astro.props.locale].workProcess;
 			</li>
 		))}
 	</ol>
+	<div class="process-cta">
+		<a href="#packages">
+			{t.cta} <span aria-hidden="true">→</span>
+		</a>
+	</div>
 </section>
 
 <style>
@@ -38,114 +57,237 @@ const t = content[Astro.props.locale].workProcess;
 		padding: 0;
 		display: grid;
 		grid-template-columns: repeat(6, minmax(0, 1fr));
+		gap: 0 1.25rem;
 		list-style: none;
 	}
 
 	.process-timeline li {
-		min-width: 0;
 		position: relative;
-		text-align: center;
+		min-width: 0;
+	}
+
+	/* The connector runs from this node to the next: a quiet track with an orange fill drawn over it. */
+	.process-timeline li:not(:last-child)::before,
+	.process-timeline li:not(:last-child)::after {
+		position: absolute;
+		top: 27px;
+		left: 64px;
+		width: calc(100% - 64px + 1.25rem - 8px);
+		height: 2px;
+		background: var(--border);
+		border-radius: 2px;
+		content: '';
 	}
 
 	.process-timeline li:not(:last-child)::after {
-		content: '';
-		position: absolute;
-		top: 25px;
-		left: calc(50% + 25px);
-		width: calc(100% - 50px);
-		height: 1px;
-		background: linear-gradient(90deg, var(--primary), rgba(255, 81, 0, 0.2));
+		background: var(--primary);
+		transform-origin: left center;
+		transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--reveal-delay, 0ms) + 0.35s);
 	}
 
-	.step-marker {
-		width: 50px;
-		height: 50px;
-		margin: 0 auto;
+	/* Drawn only once its step has scrolled in; without the reveal script the line simply shows. */
+	.process-timeline li.scroll-reveal:not(.is-visible)::after {
+		transform: scaleX(0);
+	}
+
+	.step-node {
 		position: relative;
 		z-index: 1;
+		width: 56px;
+		height: 56px;
 		display: grid;
 		place-items: center;
+		color: var(--primary);
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 18px;
+		transition:
+			background-color 0.25s ease,
+			border-color 0.25s ease,
+			color 0.25s ease,
+			transform 0.25s ease;
+	}
+
+	.step-node svg {
+		width: 24px;
+		height: 24px;
+		fill: none;
+		stroke: currentColor;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		stroke-width: 1.8;
+	}
+
+	.process-timeline li:hover .step-node {
+		background: var(--secondary);
+		border-color: var(--primary);
+		transform: translateY(-2px);
+	}
+
+	/* The last step is where the customer is heading, so it carries the brand colour. */
+	.process-timeline li:last-child .step-node {
 		color: var(--primary-foreground);
 		background: var(--primary);
-		border: 6px solid var(--background);
-		border-radius: 50%;
-		box-shadow: 0 0 0 1px rgba(255, 81, 0, 0.3);
-		font-size: 0.68rem;
+		border-color: var(--primary);
+		box-shadow: 0 0 0 6px var(--accent);
+	}
+
+	.step-copy {
+		padding: 1.35rem 0.25rem 0 0;
+	}
+
+	.step-number {
+		color: var(--primary);
+		font-size: 0.75rem;
+		font-variant-numeric: tabular-nums;
 		font-weight: 700;
 		letter-spacing: 0.06em;
 	}
 
-	.step-copy {
-		padding: 1.2rem 0.65rem 0;
-	}
-
 	.step-copy h3 {
-		margin: 0;
+		margin: 0.3rem 0 0;
 		color: var(--foreground);
 		font-family: var(--font-display);
-		font-size: clamp(0.92rem, 1.15vw, 1.08rem);
+		font-size: clamp(1rem, 1.2vw, 1.12rem);
 		font-weight: 600;
 		line-height: 1.3;
+		text-wrap: balance;
 	}
 
 	.step-copy p {
 		margin: 0.55rem 0 0;
 		color: var(--muted);
-		font-size: 0.72rem;
-		line-height: 1.55;
+		font-size: 0.84rem;
+		line-height: 1.6;
 	}
 
 	.step-copy small {
-		display: block;
-		margin-top: 0.45rem;
-		color: var(--primary);
-		font-size: 0.68rem;
+		margin-top: 0.75rem;
+		padding: 0.3rem 0.6rem;
+		display: inline-block;
+		color: var(--blue-deep);
+		background: var(--secondary);
+		border: 1px solid var(--accent);
+		border-radius: 10px;
+		font-size: 0.72rem;
 		font-weight: 700;
+		line-height: 1.4;
+	}
+
+	.process-cta {
+		margin-top: 3.5rem;
+		display: flex;
+		justify-content: center;
+	}
+
+	.process-cta a {
+		padding: 0.95rem 1.4rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 1rem;
+		color: var(--primary-foreground);
+		background: var(--blue);
+		border-radius: var(--radius);
+		box-shadow: var(--brand-shadow);
+		font-size: 0.66rem;
+		letter-spacing: 0.08em;
+		text-decoration: none;
+		text-transform: uppercase;
+		transition: background-color 0.2s ease;
+	}
+
+	.process-cta a:hover {
+		background: var(--blue-deep);
+	}
+
+	.process-cta a:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 3px;
+	}
+
+	.process-cta span {
+		transition: transform 0.25s ease;
+	}
+
+	.process-cta a:hover span {
+		transform: translateX(3px);
 	}
 
 	@media (max-width: 1000px) {
 		.process-timeline {
 			grid-template-columns: repeat(3, minmax(0, 1fr));
-			gap: 2.75rem 0;
+			gap: 3rem 1.5rem;
 		}
 
+		.process-timeline li:nth-child(3)::before,
 		.process-timeline li:nth-child(3)::after {
 			display: none;
 		}
+
+		.process-timeline li:not(:last-child)::before,
+		.process-timeline li:not(:last-child)::after {
+			width: calc(100% - 64px + 1.5rem - 8px);
+		}
 	}
 
+	/* Phones: one vertical rail down the left, the copy beside each node. */
 	@media (max-width: 560px) {
 		.process-timeline {
-			max-width: 360px;
-			grid-template-columns: 1fr;
+			max-width: 420px;
+			grid-template-columns: minmax(0, 1fr);
 			gap: 0;
 		}
 
 		.process-timeline li {
-			min-height: 92px;
 			display: grid;
-			grid-template-columns: 50px 1fr;
-			align-items: start;
-			gap: 1rem;
-			text-align: left;
+			grid-template-columns: 56px minmax(0, 1fr);
+			gap: 1.1rem;
 		}
 
+		.process-timeline li:not(:last-child)::before,
 		.process-timeline li:not(:last-child)::after,
+		.process-timeline li:nth-child(3)::before,
 		.process-timeline li:nth-child(3)::after {
-			top: 50px;
-			left: 24px;
-			width: 1px;
-			height: calc(100% - 4px);
+			top: 64px;
+			bottom: 8px;
+			left: 27px;
+			width: 2px;
+			height: auto;
 			display: block;
-			background: linear-gradient(180deg, var(--primary), rgba(255, 81, 0, 0.2));
 		}
 
-		.step-marker {
-			margin: 0;
+		.process-timeline li:not(:last-child)::after {
+			transform-origin: center top;
+		}
+
+		.process-timeline li.scroll-reveal:not(.is-visible)::after {
+			transform: scaleY(0);
 		}
 
 		.step-copy {
-			padding: 0.65rem 0 1.5rem;
+			padding: 0.2rem 0 2rem;
+		}
+
+		.process-cta {
+			margin-top: 1.5rem;
+		}
+
+		.process-cta a {
+			width: 100%;
+			justify-content: center;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.process-timeline li:not(:last-child)::after,
+		.step-node,
+		.process-cta a,
+		.process-cta span {
+			transition: none;
+		}
+
+		.process-timeline li:hover .step-node {
+			transform: none;
 		}
 	}
 </style>

@@ -42,6 +42,9 @@ export const orderPath = (locale: Locale, code?: string) => `${locale === 'id' ?
 
 export const orderStatusPath = (locale: Locale) => `${locale === 'id' ? '' : '/en'}/order/status/`;
 
+/** Legal pages (/terms/ and /privacy/); placeholders until the real texts are written. */
+export const legalPath = (locale: Locale, page: 'terms' | 'privacy') => `${locale === 'id' ? '' : '/en'}/${page}/`;
+
 export const CATALOG_PAGE_SIZE = 12;
 
 /** Everything the catalog search needs per template, in catalog order (served as /templates/search.json). */

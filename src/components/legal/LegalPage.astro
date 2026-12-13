@@ -1,0 +1,162 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import SiteHeader from '../layout/SiteHeader.astro';
+import SiteFooter from '../layout/SiteFooter.astro';
+import { content, type Locale } from '../../i18n/content';
+import { site } from '../../config/site';
+import { homePath, legalPath } from '../../data/templates';
+import { whatsappUrl } from '../../scripts/whatsapp';
+
+interface Props {
+	locale: Locale;
+	page: 'terms' | 'privacy';
+}
+
+const { locale, page } = Astro.props;
+const t = content[locale].legal;
+const title = t[page].title;
+const alternates = { id: legalPath('id', page), en: legalPath('en', page) };
+// Placeholder until the real legal text is written: noindex keeps the empty page out of search results.
+---
+
+<Layout lang={locale} title={`${title} — ${site.name}`} description={t[page].metaDescription} alternates={alternates} noindex>
+	<SiteHeader locale={locale} alternates={alternates} />
+
+	<main class="legal-page" id="top">
+		<div class="legal-card">
+			<p class="legal-status">{t.soon}</p>
+			<h1>{title}</h1>
+			<p>{t.text}</p>
+			<div class="legal-actions">
+				<a
+					class="legal-primary"
+					href={whatsappUrl(t.helpMessage.replace('{site}', site.name).replace('{page}', title))}
+					target="_blank"
+					rel="noopener"
+				>
+					<i class="fa-brands fa-whatsapp" aria-hidden="true"></i>
+					{t.help}
+				</a>
+				<a class="legal-secondary" href={`mailto:${site.email}`}>
+					{site.email}
+				</a>
+			</div>
+			<a class="legal-home" href={homePath(locale)}>
+				{t.home}
+			</a>
+		</div>
+	</main>
+
+	<SiteFooter locale={locale} home={homePath(locale)} />
+</Layout>
+
+<style>
+	.legal-page {
+		min-height: 70vh;
+		padding: calc(var(--header-height) + clamp(2.5rem, 5vw, 4rem)) clamp(1.25rem, 4vw, 2rem) clamp(4rem, 7vw, 6rem);
+		background: var(--background);
+	}
+
+	.legal-card {
+		max-width: 620px;
+		margin: auto;
+		padding: clamp(1.5rem, 4vw, 2.5rem);
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: var(--radius);
+	}
+
+	.legal-status {
+		margin: 0 0 0.75rem;
+		padding: 0.25rem 0.6rem;
+		display: inline-block;
+		color: var(--blue-deep);
+		background: var(--secondary);
+		border-radius: 8px;
+		font-size: 0.78rem;
+		font-weight: 700;
+	}
+
+	.legal-card h1 {
+		margin: 0;
+		color: var(--foreground);
+		font-family: var(--font-display);
+		font-size: clamp(1.6rem, 3vw, 2.2rem);
+		font-weight: 600;
+		letter-spacing: -0.03em;
+		line-height: 1.15;
+	}
+
+	.legal-card > p:not(.legal-status) {
+		margin: 0.8rem 0 1.5rem;
+		color: var(--muted);
+		font-size: 0.95rem;
+		line-height: 1.65;
+	}
+
+	.legal-actions {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6rem;
+	}
+
+	.legal-primary,
+	.legal-secondary {
+		min-height: 46px;
+		padding: 0.6rem 1.1rem;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.5rem;
+		border-radius: 12px;
+		font-size: 0.9rem;
+		font-weight: 600;
+		text-decoration: none;
+		transition:
+			background-color 0.2s ease,
+			border-color 0.2s ease;
+	}
+
+	.legal-primary {
+		color: var(--primary-foreground);
+		background: var(--primary);
+		border: 1px solid var(--primary);
+	}
+
+	.legal-primary:hover {
+		background: var(--blue-hover);
+	}
+
+	.legal-secondary {
+		color: var(--foreground);
+		background: var(--card);
+		border: 1px solid var(--border);
+		overflow-wrap: anywhere;
+	}
+
+	.legal-secondary:hover {
+		background: var(--secondary);
+	}
+
+	.legal-home {
+		margin-top: 1.5rem;
+		display: inline-block;
+		color: var(--blue-deep);
+		font-size: 0.88rem;
+		font-weight: 700;
+		text-underline-offset: 3px;
+	}
+
+	.legal-primary:focus-visible,
+	.legal-secondary:focus-visible,
+	.legal-home:focus-visible {
+		outline: 2px solid var(--ring);
+		outline-offset: 2px;
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.legal-primary,
+		.legal-secondary {
+			transition: none;
+		}
+	}
+</style>

@@ -6,11 +6,11 @@ import HeroSection from './HeroSection.astro';
 import PartnersSection from './PartnersSection.astro';
 import PricingSection from './PricingSection.astro';
 import TemplatesSection from './TemplatesSection.astro';
+import WhyUsSection from './WhyUsSection.astro';
 import WorkProcessSection from './WorkProcessSection.astro';
 import TestimonialsPanel from './TestimonialsPanel.astro';
 import FaqSection from './FaqSection.astro';
 import ContactSection from './ContactSection.astro';
-import PackageModal from './PackageModal.astro';
 import { content, type Locale } from '../../i18n/content';
 import { homePath } from '../../data/templates';
 import { site } from '../../config/site';
@@ -42,7 +42,12 @@ const structuredData = [
 		email: site.email,
 		telephone: `+${site.whatsapp}`,
 		areaServed: { '@type': 'Country', name: 'Indonesia' },
-		address: { '@type': 'PostalAddress', addressCountry: 'ID' },
+		address: {
+			'@type': 'PostalAddress',
+			addressLocality: 'Kabupaten Bantul',
+			addressRegion: 'Daerah Istimewa Yogyakarta',
+			addressCountry: 'ID',
+		},
 		makesOffer: t.packages.map((item) => ({
 			'@type': 'Offer',
 			name: item.name,
@@ -69,14 +74,13 @@ const structuredData = [
 		<div class="content-shell" id="partners">
 			{showPartners && <PartnersSection locale={locale} />}
 			<TemplatesSection locale={locale} />
+			<WhyUsSection locale={locale} />
 			<WorkProcessSection locale={locale} />
 			{showTestimonials && <TestimonialsPanel locale={locale} />}
 			<PricingSection locale={locale} />
 			<FaqSection locale={locale} />
 			<ContactSection locale={locale} />
 		</div>
-
-		<PackageModal locale={locale} />
 	</main>
 
 	<SiteFooter locale={locale} showPartners={showPartners} />
@@ -90,6 +94,7 @@ const structuredData = [
 		'.section-intro',
 		'.pricing-card',
 		'.template-card',
+		'.why-us-list li',
 		'.process-timeline li',
 		'.faq-list details',
 		'.cta-banner',
