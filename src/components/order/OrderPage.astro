@@ -2,6 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import SiteHeader from '../layout/SiteHeader.astro';
 import SiteFooter from '../layout/SiteFooter.astro';
+import PageHero from '../ui/PageHero.astro';
 import { content, type Locale } from '../../i18n/content';
 import { site } from '../../config/site';
 import { catalogPath, homePath, orderPath } from '../../data/templates';
@@ -24,6 +25,8 @@ interface Props {
 const { locale } = Astro.props;
 const all = content[locale];
 const t = all.order;
+// Titles mark their highlighted words with *…*: split into plain and emphasised parts.
+const emphasize = (text: string) => text.split('*');
 const names = all.orderOptions.addons;
 const alternates = { id: orderPath('id'), en: orderPath('en') };
 const packages = all.packages.map((item) => ({
@@ -76,15 +79,29 @@ const reviewSections = [
 	<SiteHeader locale={locale} alternates={alternates} announcement={false} checkout />
 
 	<main class="order-page" id="top">
+		<PageHero
+			crumbs={[
+				{ label: all.catalog.home, href: homePath(locale) },
+				{ label: `${all.catalog.title} ${all.catalog.emphasis}`, href: catalogPath(locale) },
+				{ label: t.breadcrumb },
+			]}
+			crumbsLabel={all.catalog.breadcrumb}
+			eyebrow={t.eyebrow}
+			title={t.title}
+			emphasis={t.emphasis}
+			description={t.description}
+			noteLabel={t.noteLabel}
+			note={t.note}
+			compact
+			width="1240px"
+			gutter="2.5rem"
+		>
+			<svg slot="icon" viewBox="0 0 16 16">
+				<rect x="3" y="2.5" width="10" height="12" rx="1.5"></rect>
+				<path d="M6 2.5h4v2H6zM5.8 9.2l1.6 1.6 2.9-3"></path>
+			</svg>
+		</PageHero>
 		<div class="order-container">
-			<header class="order-head">
-				<h1 id="order-title">
-					{`${t.title} `}
-					<em>{t.emphasis}</em>
-				</h1>
-				<p>{t.description}</p>
-			</header>
-
 			<div class="order-layout" data-order>
 				<script type="application/json" data-order-text set:html={JSON.stringify(clientText)} />
 				<aside class="order-summary" aria-labelledby="order-summary-title">
@@ -176,7 +193,7 @@ const reviewSections = [
 
 				<div class="order-main">
 					<section class="order-blocker" data-blocker="package" aria-labelledby="blocker-package-title" hidden>
-						<h2 id="blocker-package-title">{t.choosePackageTitle}</h2>
+						<h2 id="blocker-package-title">{emphasize(t.choosePackageTitle).map((part, index) => (index % 2 ? <em>{part}</em> : part))}</h2>
 						<p data-blocker-text>{t.choosePackageText}</p>
 						<div class="blocker-options">
 							{packages.map((item) => (
@@ -214,7 +231,9 @@ const reviewSections = [
 					</section>
 
 					<section class="order-blocker" data-blocker="template" aria-labelledby="blocker-template-title" hidden>
-						<h2 id="blocker-template-title">{t.chooseTemplateTitle}</h2>
+						<h2 id="blocker-template-title">
+							{emphasize(t.chooseTemplateTitle).map((part, index) => (index % 2 ? <em>{part}</em> : part))}
+						</h2>
 						<p data-blocker-text>{t.chooseTemplateText}</p>
 						<a class="btn btn-primary" href={catalogPath(locale)}>
 							{t.browseTemplates}
@@ -249,7 +268,7 @@ const reviewSections = [
 
 						<section class="order-step" aria-labelledby="order-step-1" data-order-step>
 							<h2 id="order-step-1" tabindex="-1">
-								{t.domain.title}
+								{emphasize(t.domain.title).map((part, index) => (index % 2 ? <em>{part}</em> : part))}
 							</h2>
 							<p class="step-note">{t.domain.description}</p>
 
@@ -343,7 +362,7 @@ const reviewSections = [
 
 						<section class="order-step" aria-labelledby="order-step-2" data-order-step hidden>
 							<h2 id="order-step-2" tabindex="-1">
-								{t.addons.title}
+								{emphasize(t.addons.title).map((part, index) => (index % 2 ? <em>{part}</em> : part))}
 							</h2>
 							<p class="step-note">{t.addons.description}</p>
 
@@ -480,7 +499,7 @@ const reviewSections = [
 
 						<section class="order-step" aria-labelledby="order-step-3" data-order-step hidden>
 							<h2 id="order-step-3" tabindex="-1">
-								{t.customer.title}
+								{emphasize(t.customer.title).map((part, index) => (index % 2 ? <em>{part}</em> : part))}
 							</h2>
 							<p class="step-note">{t.customer.description}</p>
 							<div class="field-grid">
@@ -551,7 +570,7 @@ const reviewSections = [
 
 						<section class="order-step" aria-labelledby="order-step-4" data-order-step hidden>
 							<h2 id="order-step-4" tabindex="-1">
-								{t.review.title}
+								{emphasize(t.review.title).map((part, index) => (index % 2 ? <em>{part}</em> : part))}
 							</h2>
 							<p class="step-note">{t.review.description}</p>
 							<div class="review">
@@ -634,13 +653,14 @@ const reviewSections = [
 <style>
 	/* The site header is fixed, so the page starts below it. */
 	.order-page {
-		padding: calc(var(--header-height) + 2.5rem) 0 5rem;
+		padding: 0 0 5rem;
 		background: var(--background);
 	}
 
 	.order-container {
 		max-width: 1240px;
 		margin: auto;
+		padding-top: clamp(1.5rem, 3vw, 2.25rem);
 		padding-inline: clamp(1.25rem, 4vw, 2.5rem);
 	}
 
@@ -666,41 +686,6 @@ const reviewSections = [
 
 	[hidden] {
 		display: none !important;
-	}
-
-	/* ---- Page head ---- */
-
-	.order-head {
-		margin-bottom: 2rem;
-		display: flex;
-		flex-wrap: wrap;
-		align-items: flex-end;
-		justify-content: space-between;
-		gap: 0.75rem 3rem;
-	}
-
-	.order-head h1 {
-		margin: 0;
-		color: var(--foreground);
-		font-family: var(--font-display);
-		font-size: 2.5rem;
-		font-weight: 500;
-		letter-spacing: -0.03em;
-		line-height: 1.1;
-		text-wrap: balance;
-	}
-
-	.order-head em {
-		color: var(--primary);
-		font-style: italic;
-	}
-
-	.order-head p {
-		max-width: 46ch;
-		margin: 0;
-		color: var(--muted);
-		font-size: 0.95rem;
-		line-height: 1.6;
 	}
 
 	/* ---- Layout ---- */
@@ -1022,6 +1007,16 @@ const reviewSections = [
 		font-family: var(--font-display);
 		font-size: 1.4rem;
 		font-weight: 600;
+	}
+
+	/* Same highlighter stroke as the page title. */
+	.order-step h2 em,
+	.order-blocker h2 em {
+		padding-inline: 0.06em;
+		font-style: italic;
+		font-weight: 500;
+		background: linear-gradient(transparent 58%, rgba(255, 81, 0, 0.3) 58%, rgba(255, 81, 0, 0.3) 90%, transparent 90%);
+		box-decoration-break: clone;
 	}
 
 	.order-blocker p {
@@ -2244,25 +2239,15 @@ const reviewSections = [
 		}
 	}
 
-	@media (max-width: 800px) {
-		.order-head h1 {
-			font-size: 2rem;
-		}
-	}
-
 	@media (max-width: 560px) {
-		.order-page {
-			padding-top: calc(var(--header-height) + 1.5rem);
+		.order-container {
+			padding-top: 1.25rem;
 		}
 
 		.order-card,
 		.order-blocker,
 		.order-loading {
 			padding: 1.25rem;
-		}
-
-		.order-head h1 {
-			font-size: clamp(1.5rem, 6.6vw, 1.9rem);
 		}
 
 		.order-step h2 {

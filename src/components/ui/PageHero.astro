@@ -1,0 +1,248 @@
+---
+/**
+ * Page header shared by inner pages (template catalog, order): breadcrumb, eyebrow with an icon,
+ * title with a highlighted emphasis, description and a short note on the right.
+ * Text comes in through props; the eyebrow icon is the `icon` slot (a 16×16 stroke SVG).
+ */
+interface Props {
+	crumbs: { label: string; href?: string }[];
+	crumbsLabel: string;
+	eyebrow: string;
+	title: string;
+	emphasis: string;
+	description: string;
+	noteLabel?: string;
+	note?: string;
+	/** Smaller title and spacing for task pages, so the form starts higher. */
+	compact?: boolean;
+	/** Container width and side padding, to line up with the content below. */
+	width?: string;
+	gutter?: string;
+}
+
+const {
+	crumbs,
+	crumbsLabel,
+	eyebrow,
+	title,
+	emphasis,
+	description,
+	noteLabel,
+	note,
+	compact = false,
+	width = '1320px',
+	gutter = '2rem',
+} = Astro.props;
+---
+
+<header class:list={['page-hero', { 'page-hero--compact': compact }]} style={`--page-hero-width: ${width}; --page-hero-gutter: ${gutter}`}>
+	<div class="page-hero-container">
+		<nav class="breadcrumb" aria-label={crumbsLabel}>
+			{crumbs.map((crumb, index) => (
+				<>
+					{index > 0 && <span aria-hidden="true">/</span>}
+					{crumb.href ? <a href={crumb.href}>{crumb.label}</a> : <span aria-current="page">{crumb.label}</span>}
+				</>
+			))}
+		</nav>
+		<p class="page-hero-eyebrow">
+			<span class="page-hero-eyebrow-icon" aria-hidden="true">
+				<slot name="icon" />
+			</span>
+			{eyebrow}
+		</p>
+		<div class="page-hero-grid">
+			<div>
+				<h1>
+					{title} <em>{emphasis}</em>
+				</h1>
+				<p class="page-hero-description">{description}</p>
+			</div>
+			{note && (
+				<aside class="page-hero-note">
+					<span>{noteLabel}</span>
+					<p>{note}</p>
+				</aside>
+			)}
+		</div>
+	</div>
+</header>
+
+<style>
+	/* The site header is fixed, so the hero starts below it. */
+	.page-hero {
+		padding: calc(var(--header-height) + 2rem) 0 clamp(2.5rem, 5vw, 4rem);
+		background:
+			radial-gradient(rgba(15, 23, 42, 0.08) 1px, transparent 1.5px) 0 0 / 22px 22px,
+			var(--background);
+		border-bottom: 1px solid var(--border);
+	}
+
+	.page-hero--compact {
+		padding-bottom: clamp(1.75rem, 3.5vw, 2.75rem);
+	}
+
+	.page-hero-container {
+		max-width: var(--page-hero-width);
+		margin: auto;
+		padding-inline: clamp(1.25rem, 4vw, var(--page-hero-gutter));
+	}
+
+	.breadcrumb {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		color: var(--muted);
+		font-size: 0.72rem;
+		letter-spacing: 0.04em;
+	}
+
+	.breadcrumb a {
+		color: var(--blue);
+		text-decoration: none;
+	}
+
+	.breadcrumb a:hover {
+		text-decoration: underline;
+	}
+
+	.breadcrumb [aria-current] {
+		color: var(--ink);
+	}
+
+	.breadcrumb a:focus-visible {
+		outline: 3px solid var(--blue-soft);
+		outline-offset: 2px;
+	}
+
+	.page-hero-eyebrow {
+		width: fit-content;
+		margin: 1.75rem 0 1.4rem;
+		padding: 0.4rem 1rem 0.4rem 0.4rem;
+		display: flex;
+		align-items: center;
+		gap: 0.65rem;
+		color: var(--foreground);
+		background: var(--secondary);
+		border: 1px solid rgba(255, 81, 0, 0.22);
+		border-radius: 999px;
+		font-size: 0.72rem;
+		font-weight: 700;
+		letter-spacing: 0.16em;
+		text-transform: uppercase;
+	}
+
+	.page-hero--compact .page-hero-eyebrow {
+		margin: 1.25rem 0 1rem;
+	}
+
+	.page-hero-eyebrow-icon {
+		width: 28px;
+		height: 28px;
+		display: grid;
+		place-items: center;
+		background: var(--primary);
+		border-radius: 50%;
+	}
+
+	.page-hero-eyebrow-icon :global(svg) {
+		width: 14px;
+		height: 14px;
+		fill: none;
+		stroke: var(--primary-foreground);
+		stroke-width: 1.6;
+	}
+
+	.page-hero-grid {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(220px, 300px);
+		align-items: end;
+		gap: clamp(2rem, 6vw, 6rem);
+	}
+
+	.page-hero h1 {
+		margin: 0;
+		color: var(--foreground);
+		font-family: var(--font-display);
+		font-size: clamp(2.3rem, 5vw, 4.2rem);
+		font-weight: 700;
+		letter-spacing: -0.04em;
+		line-height: 1.08;
+	}
+
+	.page-hero--compact h1 {
+		font-size: clamp(2rem, 3.6vw, 2.9rem);
+		letter-spacing: -0.03em;
+	}
+
+	/* Highlighter stroke behind the emphasised words, as in the home CTA banner. */
+	.page-hero h1 em {
+		padding-inline: 0.08em;
+		color: var(--foreground);
+		font-style: italic;
+		font-weight: 500;
+		background: linear-gradient(transparent 58%, rgba(255, 81, 0, 0.3) 58%, rgba(255, 81, 0, 0.3) 90%, transparent 90%);
+		box-decoration-break: clone;
+	}
+
+	.page-hero-description {
+		max-width: 760px;
+		margin: 1.4rem 0 0;
+		color: var(--muted);
+		font-size: clamp(0.95rem, 1.3vw, 1.1rem);
+		line-height: 1.7;
+	}
+
+	.page-hero--compact .page-hero-description {
+		margin-top: 0.9rem;
+		font-size: clamp(0.92rem, 1.1vw, 1rem);
+	}
+
+	.page-hero-note {
+		padding-bottom: 0.3rem;
+		text-align: right;
+	}
+
+	.page-hero-note span {
+		color: var(--muted);
+		font-size: 0.7rem;
+		font-weight: 700;
+		letter-spacing: 0.2em;
+		text-transform: uppercase;
+	}
+
+	.page-hero-note p {
+		margin: 0.6rem 0 0;
+		color: var(--foreground);
+		font-size: 0.9rem;
+		font-style: italic;
+		line-height: 1.6;
+	}
+
+	@media (max-width: 800px) {
+		.page-hero-grid {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1.5rem;
+		}
+
+		.page-hero-note {
+			text-align: left;
+		}
+
+		/* Task pages repeat the note further down; on small screens the form comes first. */
+		.page-hero--compact .page-hero-note {
+			display: none;
+		}
+	}
+
+	@media (max-width: 560px) {
+		.page-hero h1,
+		.page-hero--compact h1 {
+			font-size: clamp(1.55rem, 6.8vw, 1.95rem);
+		}
+
+		.page-hero-eyebrow {
+			letter-spacing: 0.1em;
+		}
+	}
+</style>
