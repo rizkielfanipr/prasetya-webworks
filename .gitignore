@@ -20,5 +20,8 @@ pnpm-debug.log*
 # macOS-specific files
 .DS_Store
 
+# Local design review cache
+.impeccable/
+
 # jetbrains setting folder
 .idea/

@@ -14,7 +14,7 @@ Website company profile dan katalog template untuk **Prasetya Webworks**, jasa p
 | Ikon | Font Awesome Free (brands) |
 | Hosting | VPS Prasetya Platform (Nginx), lihat [ADR 0014](docs/decisions/0014-static-site-on-vps.md) |
 | CI/CD | GitHub Actions → build → rsync lewat SSH |
-| Live preview template | WordPress Multisite + Elementor (subdomain `preview.`) |
+| Live preview template | WordPress Multisite + Elementor on the Prasetya VPS |
 
 ## Mulai cepat
 
@@ -46,7 +46,7 @@ src/
     home/            Halaman home, satu komponen per section
     templates/       Kartu dan halaman katalog template
   config/            Konstanta situs (email, logo, URL preview)
-  data/              Data katalog template + helper
+  data/              Snapshot katalog terbitan + helper
   i18n/              Semua teks UI dalam Bahasa Indonesia dan Inggris
   layouts/           Kerangka HTML
   pages/             Rute (file-based routing Astro), hanya meneruskan ke komponen halaman

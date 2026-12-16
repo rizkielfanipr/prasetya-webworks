@@ -8,7 +8,7 @@ Setiap ADR mencatat **satu** keputusan teknis: konteks, keputusan, dan konsekuen
 | [0002](0002-deploy-ssh-rsync.md) | Deploy lewat SSH + rsync dari GitHub Actions | Accepted |
 | [0003](0003-subfolder-router.md) | Domain utama dilayani dari subfolder lewat `.htaccess` pengarah | Superseded by 0014 |
 | [0004](0004-wordpress-multisite-previews.md) | Live preview template memakai WordPress Multisite (subdirectory) | Accepted |
-| [0005](0005-template-catalog-data.md) | Katalog dari kit tanpa Elementor Pro, dengan kode template tetap | Accepted |
+| [0005](0005-template-catalog-data.md) | Katalog dari kit tanpa Elementor Pro, dengan kode template tetap | Superseded by 0016 |
 | [0006](0006-english-urls.md) | Semua URL dan anchor berbahasa Inggris | Accepted |
 | [0007](0007-component-structure.md) | Komponen per section, gaya di-scope, type check di CI | Accepted |
 | [0008](0008-enforced-conventions.md) | Konvensi kode ditegakkan oleh alat dan AGENTS.md | Accepted |
@@ -19,6 +19,7 @@ Setiap ADR mencatat **satu** keputusan teknis: konteks, keputusan, dan konsekuen
 | [0013](0013-domain-availability-via-rdap.md) | Cek ketersediaan domain lewat RDAP | Accepted |
 | [0014](0014-static-site-on-vps.md) | Website dilayani dari VPS Prasetya Platform | Accepted |
 | [0015](0015-order-configurator.md) | Konfigurator pesanan dengan konfirmasi WhatsApp | Accepted |
+| [0016](0016-owned-template-pipeline.md) | Template milik sendiri diterbitkan dari repo private | Accepted |
 
 ## Menulis ADR baru
 

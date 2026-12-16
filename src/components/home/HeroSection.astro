@@ -1,7 +1,7 @@
 ---
 import { content, type Locale } from '../../i18n/content';
 import Button from '../ui/Button.astro';
-import { catalogPath, roundedTemplateCount, templateCategories, templates } from '../../data/templates';
+import { catalogPath, templateCategories, templateCount, templates } from '../../data/templates';
 
 interface Props {
 	locale: Locale;
@@ -13,7 +13,7 @@ const t = all.hero;
 const fill = (text: string) =>
 	text
 		.replace('{price}', all.packages[0].price)
-		.replace('{count}', String(roundedTemplateCount()))
+		.replace('{count}', String(templateCount()))
 		.replace('{categories}', String(templateCategories.length));
 
 // Links and visuals stay in code; the matching texts live in content.ts (hero.slides, same order).
@@ -80,7 +80,7 @@ const progressSteps = [0, 1, 3, 5].map((index) => all.workProcess.steps[index].t
 							</picture>
 						)}
 						{slide.art === 'templates' && (
-							<div class="art-frame">
+							<div class:list={['art-frame', { 'single-template': collage.length === 1 }]}>
 								{collage.map((item) => (
 									<figure class="collage-card">
 										<span class="collage-bar">
@@ -412,6 +412,13 @@ const progressSteps = [0, 1, 3, 5].map((index) => all.workProcess.steps[index].t
 		bottom: 2%;
 		left: 22%;
 		z-index: 2;
+	}
+
+	.single-template .collage-card {
+		top: 5%;
+		left: 8%;
+		width: 84%;
+		transform: none;
 	}
 
 	.collage-bar {

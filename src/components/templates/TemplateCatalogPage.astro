@@ -17,7 +17,7 @@ import {
 	catalogPath,
 	homePath,
 	orderPath,
-	roundedTemplateCount,
+	templateCount,
 	templateCategories,
 	templates,
 	templatesIn,
@@ -42,7 +42,7 @@ const catalogTitle = `${c.title} ${c.emphasis}`;
 const pageTitle = `${categoryLabel ? c.metaTitleCategory.replace('{category}', categoryLabel) : c.metaTitle}${page > 1 ? ` — ${c.pageLabel.replace('{page}', String(page))}` : ''} — ${site.name}`;
 const metaDescription = (categoryLabel ? c.metaDescriptionCategory : c.metaDescription)
 	.replace('{category}', categoryLabel ?? '')
-	.replace('{count}', String(roundedTemplateCount()))
+	.replace('{count}', String(templateCount()))
 	.replace('{price}', t.packages[0].price);
 const alternates = { id: catalogPath('id', category, page), en: catalogPath('en', category, page) };
 const intro = t.templatesIntro;
@@ -75,7 +75,7 @@ const filters = [
 			eyebrow={intro.eyebrow}
 			title={category ? c.categoryTitle : intro.title}
 			emphasis={(category ? categoryLabel : intro.emphasis) ?? ''}
-			description={c.description.replace('{count}', String(roundedTemplateCount()))}
+			description={c.description.replace('{count}', String(templateCount()))}
 			noteLabel={c.noteLabel}
 			note={c.note}
 		>
@@ -150,9 +150,11 @@ const filters = [
 
 			{/* Filled by the search script; the template below is the card it copies. */}
 			<div class="catalog-grid" data-search-results hidden></div>
-			<template data-card-template>
-				<TemplateCard item={templates[0]} locale={locale} />
-			</template>
+			{templates[0] && (
+				<template data-card-template>
+					<TemplateCard item={templates[0]} locale={locale} />
+				</template>
+			)}
 
 			<section class="catalog-cta" aria-labelledby="catalog-cta-title">
 				<CtaBanner

@@ -45,7 +45,7 @@ These rules keep the codebase consistent. Follow them for every change; details 
 
 ### Templates catalog
 
-- Template data: `src/data/templates.json` (codes are permanent, never renumber). Live demos: add the code to `src/data/live-previews.json` only after the WordPress demo is ready. See `docs/template-catalog.md`.
+- Template source bundles live in the private `prasetya-wp-templates` repository. This repo receives generated catalog snapshots and thumbnails; do not edit them manually. Codes are permanent and never renumbered. See `docs/template-catalog.md`.
 
 ### Git
 

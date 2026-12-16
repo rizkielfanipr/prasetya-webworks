@@ -81,18 +81,9 @@ Edit `src/i18n/content.ts`. Cari teksnya, ubah versi `id` dan `en`.
 4. Kalau ingin ikut animasi muncul, tambahkan selector-nya ke daftar `initScrollReveal([...])` di `HomePage.astro`.
 5. Kalau perlu link di menu, tambahkan ke `links` di `SiteHeader.astro` dan `SiteFooter.astro`.
 
-### Menandai template punya live preview
-Tambahkan kode template ke `src/data/live-previews.json`:
+### Menambah atau menerbitkan template
 
-```json
-[
-	"0001",
-	"0002",
-	"0103"
-]
-```
-
-Template itu otomatis mendapat tombol **Live preview** (membuka `<previewBaseUrl>/template-<kode>/` di tab baru) dan tampil paling depan di kategorinya. Pastikan demo di WordPress sudah siap sebelum push. Lihat [wordpress-preview.md](wordpress-preview.md).
+Kerjakan bundle di repo private `prasetya-wp-templates`. Status `preview` memasangnya ke WordPress tanpa kartu katalog; status `published` menyinkronkan metadata dan thumbnail ke repo ini. Jangan mengubah `templates.json`, `live-previews.json`, atau thumbnail katalog secara manual. Lihat [template-catalog.md](template-catalog.md).
 
 ### Mengubah jumlah template per halaman
 - Katalog: `CATALOG_PAGE_SIZE` di `src/data/templates.ts`.

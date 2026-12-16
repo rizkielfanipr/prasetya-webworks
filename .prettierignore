@@ -1,6 +1,7 @@
 dist/
 .astro/
 node_modules/
+.impeccable/
 package-lock.json
 public/
 # Generated data: one template per line keeps diffs readable.

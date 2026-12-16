@@ -42,7 +42,7 @@ export const content = {
 			pause: 'Jeda pergantian slide',
 			play: 'Lanjutkan pergantian slide',
 			progressTitle: 'Progres website',
-			// {price}, {count} and {categories} are filled in by HeroSection.
+			// Dynamic placeholders are filled in by HeroSection.
 			slides: [
 				{
 					eyebrow: 'Jasa pembuatan website',
@@ -54,12 +54,12 @@ export const content = {
 					value: '{price}',
 					suffix: 'Website siap tampil',
 					primary: 'Mulai konsultasi',
-					secondary: 'Lihat {count}+ template',
+					secondary: 'Lihat template pilihan',
 				},
 				{
 					eyebrow: 'Template website',
-					lead: '{count}+ template',
-					connector: ' siap',
+					lead: 'Template pilihan',
+					connector: ' yang siap',
 					secondLine: 'pakai, tinggal pilih',
 					emphasis: 'yang cocok.',
 					prefix: 'Tersedia',
@@ -258,7 +258,7 @@ export const content = {
 			metaTitle: 'Katalog Template Website',
 			metaTitleCategory: 'Template Website {category}',
 			metaDescription:
-				'Katalog {count}+ template website siap pakai untuk landing page, company profile, dan website bisnis. Pilih desainnya, kami sesuaikan dengan brand kamu mulai {price}.',
+				'Katalog template website siap dikembangkan untuk landing page, company profile, dan website bisnis. Pilih desainnya, kami sesuaikan dengan brand kamu mulai {price}.',
 			metaDescriptionCategory:
 				'Template website {category} yang siap pakai dan responsif. Pilih desainnya, kami sesuaikan dengan brand kamu mulai {price}, termasuk domain & hosting.',
 			pageLabel: 'Halaman {page}',
@@ -267,7 +267,7 @@ export const content = {
 			next: 'Berikutnya',
 			pageOf: 'Halaman {page} dari {total}',
 			description:
-				'{count}+ desain siap dikembangkan dan disesuaikan dengan identitas brand kamu, untuk landing page, company profile, dan website bisnis.',
+				'Desain pilihan yang siap dikembangkan dan disesuaikan dengan identitas brand kamu untuk landing page, company profile, dan website bisnis.',
 			categoryTitle: 'Template website',
 			packageLabel: 'Paket dipilih',
 			packageNote: 'Semua template di katalog bisa dipakai untuk paket ini.',
@@ -710,11 +710,11 @@ export const content = {
 					value: '{price}',
 					suffix: 'Ready-to-launch website',
 					primary: 'Start a consultation',
-					secondary: 'Browse {count}+ templates',
+					secondary: 'Browse selected templates',
 				},
 				{
 					eyebrow: 'Website templates',
-					lead: '{count}+ templates',
+					lead: 'Selected templates',
 					connector: ' ready',
 					secondLine: 'to use, just pick',
 					emphasis: 'the right one.',
@@ -914,7 +914,7 @@ export const content = {
 			metaTitle: 'Website Template Catalog',
 			metaTitleCategory: '{category} Website Templates',
 			metaDescription:
-				'Browse {count}+ ready-made website templates for landing pages, company profiles and business websites. Pick a design and we tailor it to your brand from {price}.',
+				'Browse website templates ready to be developed for landing pages, company profiles and business websites. Pick a design and we tailor it to your brand from {price}.',
 			metaDescriptionCategory:
 				'Ready-made, responsive {category} website templates. Pick a design and we tailor it to your brand from {price}, domain and hosting included.',
 			pageLabel: 'Page {page}',
@@ -922,7 +922,7 @@ export const content = {
 			previous: 'Previous',
 			next: 'Next',
 			pageOf: 'Page {page} of {total}',
-			description: '{count}+ ready-to-build designs tailored to your brand, for landing pages, company profiles and business websites.',
+			description: 'Selected designs ready to be tailored to your brand for landing pages, company profiles and business websites.',
 			categoryTitle: 'Website templates for',
 			packageLabel: 'Selected package',
 			packageNote: 'Every template in the catalog works with this package.',

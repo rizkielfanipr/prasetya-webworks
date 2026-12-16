@@ -14,11 +14,11 @@ Developer ───────────────────────�
                             └─ satamu/                        ← website Satamu (repo sendiri)
 
 Pengunjung ──► prasetyawebworks.web.id ─────────► website Astro (HTML statis)
-           └─► preview.prasetyawebworks.web.id ─► demo template WordPress (offline sejak GRIV di-suspend)
+           └─► preview.prasetyawebworks.web.id ─► demo template WordPress Multisite
 ```
 
 - **Website utama** sepenuhnya statis: tidak ada server Node atau database. Semua halaman dibuat saat build.
-- **Live preview template** adalah instalasi WordPress terpisah di subdomain, tidak berbagi kode dengan website Astro. Website hanya menautkannya. Lihat [wordpress-preview.md](wordpress-preview.md).
+- **Live preview template** adalah instalasi WordPress terpisah di VPS. Source bundle berada di repo private `prasetya-wp-templates`; workflow-nya memasang preview lalu menyinkronkan snapshot katalog ke repo ini. Lihat [wordpress-preview.md](wordpress-preview.md).
 
 ## Struktur kode
 
@@ -69,8 +69,8 @@ src/
 │       ├── TemplateCard.astro
 │       └── TemplateCatalogPage.astro
 ├── data/
-│   ├── templates.json            Data 218 template (lihat template-catalog.md)
-│   ├── live-previews.json        Kode template yang sudah punya demo WordPress
+│   ├── templates.json            Snapshot metadata template published dari repo template
+│   ├── live-previews.json        Snapshot kode preview published
 │   ├── templates.ts              Helper: urutan, kategori, path, pagination
 │   └── order-options.ts          Aturan pesanan: harga paket, domain, add-on, batas jumlah (ADR 0015)
 ├── i18n/
@@ -116,9 +116,11 @@ Daftar halaman katalog dibuat oleh `getStaticPaths()` dari data, jadi menambah t
 ## Alur data katalog template
 
 ```
-templates.json ──┐
-                 ├─► templates.ts ──► urutan: template dengan live preview lebih dulu,
-live-previews ───┘                    lalu (untuk "Semua") diselang-seling antarkategori
+prasetya-wp-templates ──► WordPress preview ──► snapshot templates.json + thumbnail
+                                                        │
+                 ┌──────────────────────────────────────┘
+                 ▼
+            templates.ts ──► urutan "Semua" diselang-seling antarkategori
                                        │
                 ┌──────────────────────┴──────────────────────┐
                 ▼                                             ▼
@@ -164,8 +166,8 @@ Lihat [ADR 0015](decisions/0015-order-configurator.md).
 ## Utang teknis yang diketahui
 
 - URL di `site.social` masih placeholder dan harus diganti dengan profil asli.
-- Script pembuat `templates.json` dan thumbnail belum ada di repo (lihat [template-catalog.md](template-catalog.md)).
-- Belum ada tes otomatis. Regresi tampilan masih diperiksa manual dengan perbandingan screenshot (lihat [development.md](development.md)).
+- Sinkronisasi katalog lintas repo memakai write deploy key khusus Webworks; rotasi dan pencabutannya masih merupakan proses manual.
+- Tes otomatis mencakup aturan harga dan pipeline template, sedangkan regresi tampilan tetap diperiksa dengan screenshot.
 
 ## Kebutuhan produk yang belum dikerjakan
 

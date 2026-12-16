@@ -20,8 +20,7 @@ export const templateCategories = (Object.keys(content.id.templateCategories) as
 
 export const templatesIn = (category?: TemplateCategory) => (category ? templates.filter((item) => item.category === category) : templates);
 
-/** Catalog size rounded down to the hundred, for "200+ templates" claims that stay true as the catalog grows. */
-export const roundedTemplateCount = () => Math.floor(templates.length / 100) * 100;
+export const templateCount = () => templates.length;
 
 /** Round-robin across categories so an unfiltered list opens with a varied mix. */
 export const interleaveByCategory = (items: TemplateItem[]) => {
