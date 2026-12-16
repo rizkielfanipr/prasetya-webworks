@@ -4,7 +4,8 @@ node_modules/
 .impeccable/
 package-lock.json
 public/
-# Generated data: one template per line keeps diffs readable.
+# Generated catalog snapshots are owned by prasetya-wp-templates.
 src/data/templates.json
+src/data/live-previews.json
 # Documentation is prose; tables stay hand-aligned.
 *.md
