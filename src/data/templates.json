@@ -178,5 +178,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0240-tunas-kecil"
+	},
+	{
+		"code": "0241",
+		"name": "Kopi Lintang",
+		"type": "Coffee Shop & Kafe",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0241-kopi-lintang"
+	},
+	{
+		"code": "0242",
+		"name": "Dapur Selaras",
+		"type": "Katering & Nasi Kotak",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0242-dapur-selaras"
+	},
+	{
+		"code": "0243",
+		"name": "Rona Bunga",
+		"type": "Florist & Hadiah",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0243-rona-bunga"
+	},
+	{
+		"code": "0244",
+		"name": "Gerak Fisio",
+		"type": "Klinik Fisioterapi",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0244-gerak-fisio"
+	},
+	{
+		"code": "0245",
+		"name": "Sehat Keluarga",
+		"type": "Klinik Umum & Dokter Keluarga",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0245-sehat-keluarga"
+	},
+	{
+		"code": "0246",
+		"name": "Meja Bersama",
+		"type": "Coworking Space",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0246-meja-bersama"
+	},
+	{
+		"code": "0247",
+		"name": "Buku Rapi",
+		"type": "Konsultan Pajak & Pembukuan",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0247-buku-rapi"
+	},
+	{
+		"code": "0248",
+		"name": "Sejuk Teknik",
+		"type": "Servis AC & Elektronik",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0248-sejuk-teknik"
+	},
+	{
+		"code": "0249",
+		"name": "Rupa Ruang",
+		"type": "Studio Desain Interior",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0249-rupa-ruang"
+	},
+	{
+		"code": "0250",
+		"name": "Cakap English",
+		"type": "Kursus Bahasa Inggris",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0250-cakap-english"
 	}
 ]
