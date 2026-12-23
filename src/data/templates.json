@@ -1,11 +1,182 @@
 [
 	{
-		"code": "0219",
-		"name": "Sore Coffee",
-		"type": "Coffee Shop & Cafe",
+		"code": "0221",
+		"name": "Ayu Beauty",
+		"type": "Salon Kecantikan & Spa",
 		"category": "food-lifestyle",
 		"pages": 1,
 		"thumbnail": true,
-		"kit": "0219-sore-coffee"
+		"kit": "0221-ayu-beauty"
+	},
+	{
+		"code": "0222",
+		"name": "Senyum Dental",
+		"type": "Klinik Gigi",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0222-senyum-dental"
+	},
+	{
+		"code": "0223",
+		"name": "Forge Gym",
+		"type": "Gym & Pusat Kebugaran",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0223-forge-gym"
+	},
+	{
+		"code": "0224",
+		"name": "Jelajah Nusa",
+		"type": "Tour & Travel",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0224-jelajah-nusa"
+	},
+	{
+		"code": "0225",
+		"name": "Janji Suci",
+		"type": "Wedding Organizer",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0225-janji-suci"
+	},
+	{
+		"code": "0226",
+		"name": "Karya Bangun",
+		"type": "Kontraktor & Renovasi",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0226-karya-bangun"
+	},
+	{
+		"code": "0227",
+		"name": "Griya Asri",
+		"type": "Perumahan & Properti",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0227-griya-asri"
+	},
+	{
+		"code": "0228",
+		"name": "Lensa Rupa",
+		"type": "Studio Foto",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0228-lensa-rupa"
+	},
+	{
+		"code": "0229",
+		"name": "Naik Digital",
+		"type": "Agensi Digital Marketing",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0229-naik-digital"
+	},
+	{
+		"code": "0230",
+		"name": "Pintar Les",
+		"type": "Bimbel & Kursus",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0230-pintar-les"
+	},
+	{
+		"code": "0231",
+		"name": "Roti Pagi",
+		"type": "Bakery & Kue Pesanan",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0231-roti-pagi"
+	},
+	{
+		"code": "0232",
+		"name": "Potong Rapi",
+		"type": "Barbershop",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0232-potong-rapi"
+	},
+	{
+		"code": "0233",
+		"name": "Bersih Kilat",
+		"type": "Laundry & Cleaning",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0233-bersih-kilat"
+	},
+	{
+		"code": "0234",
+		"name": "Bengkel Jaya",
+		"type": "Servis Mobil & Motor",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0234-bengkel-jaya"
+	},
+	{
+		"code": "0235",
+		"name": "Hukum Terang",
+		"type": "Kantor Hukum & Notaris",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0235-hukum-terang"
+	},
+	{
+		"code": "0236",
+		"name": "Teduh Villa",
+		"type": "Villa & Homestay",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0236-teduh-villa"
+	},
+	{
+		"code": "0237",
+		"name": "Roda Sewa",
+		"type": "Rental Mobil",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0237-roda-sewa"
+	},
+	{
+		"code": "0238",
+		"name": "Ruang Tenang",
+		"type": "Yoga & Pilates",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0238-ruang-tenang"
+	},
+	{
+		"code": "0239",
+		"name": "Kawan Bulu",
+		"type": "Klinik Hewan & Pet Shop",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0239-kawan-bulu"
+	},
+	{
+		"code": "0240",
+		"name": "Tunas Kecil",
+		"type": "PAUD & Daycare",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0240-tunas-kecil"
 	}
 ]
