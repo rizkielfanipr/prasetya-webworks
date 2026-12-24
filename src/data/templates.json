@@ -358,5 +358,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0260-kelas-kode"
+	},
+	{
+		"code": "0261",
+		"name": "Tata Halaman",
+		"type": "Portofolio Desainer Freelance",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0261-tata-halaman"
+	},
+	{
+		"code": "0262",
+		"name": "Studio Tapak",
+		"type": "Arsitek & Perencana Rumah",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0262-studio-tapak"
+	},
+	{
+		"code": "0263",
+		"name": "Sablon Satu",
+		"type": "Percetakan & Sablon Kaus",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0263-sablon-satu"
+	},
+	{
+		"code": "0264",
+		"name": "Taman Ilmu",
+		"type": "Sekolah Dasar Islam",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0264-taman-ilmu"
+	},
+	{
+		"code": "0265",
+		"name": "Rak Berbagi",
+		"type": "Yayasan Sosial & Donasi",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0265-rak-berbagi"
+	},
+	{
+		"code": "0266",
+		"name": "Kos Sela",
+		"type": "Kos & Apartemen Sewa",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0266-kos-sela"
+	},
+	{
+		"code": "0267",
+		"name": "Kayu Karib",
+		"type": "Furnitur Custom & Kitchen Set",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0267-kayu-karib"
+	},
+	{
+		"code": "0268",
+		"name": "Safar Teduh",
+		"type": "Travel Umrah & Haji",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0268-safar-teduh"
+	},
+	{
+		"code": "0269",
+		"name": "Kabar Bahagia",
+		"type": "Undangan Pernikahan Digital",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0269-kabar-bahagia"
+	},
+	{
+		"code": "0270",
+		"name": "Lembayung",
+		"type": "Butik Busana Muslim",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0270-lembayung"
 	}
 ]
