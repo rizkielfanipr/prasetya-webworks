@@ -808,5 +808,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0310-petak-usaha"
+	},
+	{
+		"code": "0311",
+		"name": "Tepat Acara",
+		"type": "Event Organizer",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0311-tepat-acara"
+	},
+	{
+		"code": "0312",
+		"name": "Pasang Panggung",
+		"type": "Sewa Tenda & Sound",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0312-pasang-panggung"
+	},
+	{
+		"code": "0313",
+		"name": "Pulau Sebentar",
+		"type": "Wisata Bahari",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0313-pulau-sebentar"
+	},
+	{
+		"code": "0314",
+		"name": "Es Lumer",
+		"type": "Es Krim & Dessert",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0314-es-lumer"
+	},
+	{
+		"code": "0315",
+		"name": "Perak Sewu",
+		"type": "Perhiasan",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0315-perak-sewu"
+	},
+	{
+		"code": "0316",
+		"name": "Kulit Tenang",
+		"type": "Skincare Lokal",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0316-kulit-tenang"
+	},
+	{
+		"code": "0317",
+		"name": "Payung Keluarga",
+		"type": "Agen Asuransi",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0317-payung-keluarga"
+	},
+	{
+		"code": "0318",
+		"name": "Temu Kerja",
+		"type": "Jasa Rekrutmen",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0318-temu-kerja"
+	},
+	{
+		"code": "0319",
+		"name": "Grosir Lancar",
+		"type": "Distributor Grosir",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0319-grosir-lancar"
+	},
+	{
+		"code": "0320",
+		"name": "Lapangan Sore",
+		"type": "Sewa Lapangan Futsal & Badminton",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0320-lapangan-sore"
 	}
 ]
