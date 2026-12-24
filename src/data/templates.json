@@ -628,5 +628,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0290-toko-paku"
+	},
+	{
+		"code": "0291",
+		"name": "Sinyal Malam",
+		"type": "Studio Podcast",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0291-sinyal-malam"
+	},
+	{
+		"code": "0292",
+		"name": "Benang Pertama",
+		"type": "Kursus Menjahit",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0292-benang-pertama"
+	},
+	{
+		"code": "0293",
+		"name": "Angkut Rapi",
+		"type": "Jasa Pindahan",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0293-angkut-rapi"
+	},
+	{
+		"code": "0294",
+		"name": "Turun Gunung",
+		"type": "Open Trip Gunung",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0294-turun-gunung"
+	},
+	{
+		"code": "0295",
+		"name": "Takar Harian",
+		"type": "Katering Diet",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0295-takar-harian"
+	},
+	{
+		"code": "0296",
+		"name": "Lintas Muatan",
+		"type": "Ekspedisi & Kargo",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0296-lintas-muatan"
+	},
+	{
+		"code": "0297",
+		"name": "Ruang Pulih",
+		"type": "Praktik Psikolog",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0297-ruang-pulih"
+	},
+	{
+		"code": "0298",
+		"name": "Laras Kata",
+		"type": "Penulis & Editor",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0298-laras-kata"
+	},
+	{
+		"code": "0299",
+		"name": "Siap Kerja",
+		"type": "Pelatihan Kerja",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0299-siap-kerja"
+	},
+	{
+		"code": "0300",
+		"name": "Benteng Kayu",
+		"type": "Jasa Anti Rayap",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0300-benteng-kayu"
 	}
 ]
