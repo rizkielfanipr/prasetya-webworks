@@ -538,5 +538,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0280-halaman-rindang"
+	},
+	{
+		"code": "0281",
+		"name": "Meja Gambar",
+		"type": "Ilustrator",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0281-meja-gambar"
+	},
+	{
+		"code": "0282",
+		"name": "Taman Alif",
+		"type": "TPQ & Les Mengaji",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0282-taman-alif"
+	},
+	{
+		"code": "0283",
+		"name": "Biru Jernih",
+		"type": "Jasa Kolam Renang",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0283-biru-jernih"
+	},
+	{
+		"code": "0284",
+		"name": "Rimba Ajak",
+		"type": "Outbound & Gathering",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0284-rimba-ajak"
+	},
+	{
+		"code": "0285",
+		"name": "Bawa Pulang",
+		"type": "Pusat Oleh-oleh",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0285-bawa-pulang"
+	},
+	{
+		"code": "0286",
+		"name": "Kasir Warga",
+		"type": "Aplikasi Kasir",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0286-kasir-warga"
+	},
+	{
+		"code": "0287",
+		"name": "Optik Terang",
+		"type": "Optik",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0287-optik-terang"
+	},
+	{
+		"code": "0288",
+		"name": "Gaduh Senin",
+		"type": "Band & Musisi",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0288-gaduh-senin"
+	},
+	{
+		"code": "0289",
+		"name": "Ruang Nada",
+		"type": "Kursus Musik",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0289-ruang-nada"
+	},
+	{
+		"code": "0290",
+		"name": "Toko Paku",
+		"type": "Toko Bangunan",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0290-toko-paku"
 	}
 ]
