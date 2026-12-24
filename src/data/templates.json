@@ -268,5 +268,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0250-cakap-english"
+	},
+	{
+		"code": "0251",
+		"name": "Arena Padel",
+		"type": "Sewa Lapangan Padel",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0251-arena-padel"
+	},
+	{
+		"code": "0252",
+		"name": "Derma Ayu",
+		"type": "Klinik Kecantikan",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0252-derma-ayu"
+	},
+	{
+		"code": "0253",
+		"name": "Rawat Kasih",
+		"type": "Perawatan Lansia di Rumah",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0253-rawat-kasih"
+	},
+	{
+		"code": "0254",
+		"name": "Kilap Auto",
+		"type": "Cuci & Detailing Mobil",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0254-kilap-auto"
+	},
+	{
+		"code": "0255",
+		"name": "Alur Pintar",
+		"type": "Jasa AI & Otomasi UMKM",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0255-alur-pintar"
+	},
+	{
+		"code": "0256",
+		"name": "Bingkai Gerak",
+		"type": "Jasa Video & Konten",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0256-bingkai-gerak"
+	},
+	{
+		"code": "0257",
+		"name": "Rasa Kampung",
+		"type": "Restoran Keluarga",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0257-rasa-kampung"
+	},
+	{
+		"code": "0258",
+		"name": "Surya Atap",
+		"type": "Pemasangan Panel Surya",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0258-surya-atap"
+	},
+	{
+		"code": "0259",
+		"name": "Lembah Pinus",
+		"type": "Glamping & Wisata Alam",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0259-lembah-pinus"
+	},
+	{
+		"code": "0260",
+		"name": "Kelas Kode",
+		"type": "Kursus Coding Anak",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0260-kelas-kode"
 	}
 ]
