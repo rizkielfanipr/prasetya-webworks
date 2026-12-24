@@ -448,5 +448,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0270-lembayung"
+	},
+	{
+		"code": "0271",
+		"name": "Rias Kirana",
+		"type": "Makeup Artist",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0271-rias-kirana"
+	},
+	{
+		"code": "0272",
+		"name": "SMK Cakra Muda",
+		"type": "Sekolah Menengah Kejuruan",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0272-smk-cakra-muda"
+	},
+	{
+		"code": "0273",
+		"name": "Pintu Temu",
+		"type": "Agen Properti",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0273-pintu-temu"
+	},
+	{
+		"code": "0274",
+		"name": "Griya Sore",
+		"type": "Hotel Butik",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0274-griya-sore"
+	},
+	{
+		"code": "0275",
+		"name": "Beku Rumahan",
+		"type": "Frozen Food",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0275-beku-rumahan"
+	},
+	{
+		"code": "0276",
+		"name": "Titik Servis",
+		"type": "Servis HP & Laptop",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0276-titik-servis"
+	},
+	{
+		"code": "0277",
+		"name": "Apotek Rukun",
+		"type": "Apotek",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0277-apotek-rukun"
+	},
+	{
+		"code": "0278",
+		"name": "Sehari Penuh",
+		"type": "Fotografer Pernikahan",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0278-sehari-penuh"
+	},
+	{
+		"code": "0279",
+		"name": "Jalur Kiri",
+		"type": "Kursus Mengemudi",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0279-jalur-kiri"
+	},
+	{
+		"code": "0280",
+		"name": "Halaman Rindang",
+		"type": "Jasa Taman",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0280-halaman-rindang"
 	}
 ]
