@@ -718,5 +718,95 @@
 		"pages": 1,
 		"thumbnail": true,
 		"kit": "0300-benteng-kayu"
+	},
+	{
+		"code": "0301",
+		"name": "Tanah Pelan",
+		"type": "Studio Keramik",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0301-tanah-pelan"
+	},
+	{
+		"code": "0302",
+		"name": "Kampus Seberang",
+		"type": "Konsultan Studi Luar Negeri",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0302-kampus-seberang"
+	},
+	{
+		"code": "0303",
+		"name": "Mata Rumah",
+		"type": "CCTV & Smart Home",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0303-mata-rumah"
+	},
+	{
+		"code": "0304",
+		"name": "Balai Senandung",
+		"type": "Gedung Acara",
+		"category": "travel-events",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0304-balai-senandung"
+	},
+	{
+		"code": "0305",
+		"name": "Mi Pak Wiryo",
+		"type": "Kedai Mi & Bakso",
+		"category": "food-lifestyle",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0305-mi-pak-wiryo"
+	},
+	{
+		"code": "0306",
+		"name": "Jaga Siaga",
+		"type": "Jasa Keamanan",
+		"category": "business-technology",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0306-jaga-siaga"
+	},
+	{
+		"code": "0307",
+		"name": "Bidan Kasih",
+		"type": "Praktik Bidan & Ibu Anak",
+		"category": "health-sports",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0307-bidan-kasih"
+	},
+	{
+		"code": "0308",
+		"name": "Kantor Rupa",
+		"type": "Jasa Branding",
+		"category": "creative-portfolio",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0308-kantor-rupa"
+	},
+	{
+		"code": "0309",
+		"name": "Gowes Pelan",
+		"type": "Komunitas Sepeda",
+		"category": "education-community",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0309-gowes-pelan"
+	},
+	{
+		"code": "0310",
+		"name": "Petak Usaha",
+		"type": "Sewa Ruko & Gudang",
+		"category": "property-construction",
+		"pages": 1,
+		"thumbnail": true,
+		"kit": "0310-petak-usaha"
 	}
 ]
