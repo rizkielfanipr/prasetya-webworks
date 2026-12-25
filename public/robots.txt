@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://prasetyawebworks.web.id/sitemap-index.xml
+Sitemap: https://prasetyawebworks.id/sitemap-index.xml

@@ -5,7 +5,7 @@ import sitemap from '@astrojs/sitemap';
 // https://astro.build/config
 export default defineConfig({
 	// Production URL: used for canonical links, Open Graph URLs and the sitemap.
-	site: 'https://prasetyawebworks.web.id',
+	site: 'https://prasetyawebworks.id',
 	integrations: [
 		sitemap({
 			// Pages marked noindex (order form, placeholder legal pages) stay out of the sitemap too.

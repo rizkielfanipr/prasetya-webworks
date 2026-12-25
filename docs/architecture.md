@@ -13,7 +13,7 @@ Developer ───────────────────────�
                             ├─ webworks/                      ← hasil build Astro (dist/)
                             └─ satamu/                        ← website Satamu (repo sendiri)
 
-Pengunjung ──► prasetyawebworks.web.id ─────────► website Astro (HTML statis)
+Pengunjung ──► prasetyawebworks.id ─────────────► website Astro (HTML statis)
            └─► preview.prasetyawebworks.web.id ─► demo template WordPress Multisite
 ```
 
