@@ -48,7 +48,7 @@ Sumber konfigurasi Nginx ada di repo platform: `deploy/vps/nginx/sites.conf` dan
 | Domain utama | `prasetyawebworks.id`, dibeli di SumoPod 2026-12-25 (registrar: PT Exabytes Network Indonesia), berlaku sampai 2027-12-25 |
 | Domain lama | `prasetyawebworks.web.id`, dibeli di IDwebhost (registrar: PT JC Indonesia / ResellerCamp). Tetap diperpanjang: subdomain dan link lama masih memakainya |
 | Nameserver | `.id`: `terin.ns.cloudflare.com`, `ullis.ns.cloudflare.com` (panel SumoPod). `.web.id`: `aspen.ns.cloudflare.com`, `rohin.ns.cloudflare.com` (panel IDwebhost) |
-| DNS zone | Cloudflare, semua A ke `43.157.251.197`, **DNS only**. `.id`: `@`, `www`. `.web.id`: `@`, `www`, `satamu`, `platform` |
+| DNS zone | Cloudflare, semua A ke `43.157.251.197`, **DNS only**. `.id`: `@`, `www`, `satamu`, `platform`. `.web.id`: `@`, `www`, `satamu`, `platform` |
 | SSL | Let's Encrypt lewat certbot di VPS, diperpanjang otomatis (`certbot.timer`) |
 | HTTPS | HTTP dialihkan ke HTTPS oleh Nginx |
 
