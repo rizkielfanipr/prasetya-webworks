@@ -1,0 +1,16 @@
+{
+  "name": "prasetya-instagram",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node render.mjs",
+    "screens": "node capture-screens.mjs"
+  },
+  "dependencies": {
+    "@fontsource-variable/figtree": "^5.2.0",
+    "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
+    "esbuild": "^0.28.2",
+    "playwright-core": "^1.60.0",
+    "three": "^0.188.0"
+  }
+}

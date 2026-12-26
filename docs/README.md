@@ -18,6 +18,7 @@ Indeks semua dokumentasi project. Baca sesuai kebutuhan.
 |---|---|
 | [template-catalog.md](template-catalog.md) | Model data katalog template, kategori, kode, menambah template, thumbnail |
 | [wordpress-preview.md](wordpress-preview.md) | Setup WordPress Multisite untuk live preview dan langkah membuat satu demo |
+| [instagram.md](instagram.md) | Membuat feed, Story, dan sampul sorotan Instagram: perintah, gaya visual, aturan caption, isi sorotan |
 
 ## Keputusan teknis
 

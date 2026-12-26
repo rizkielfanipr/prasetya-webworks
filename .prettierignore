@@ -9,3 +9,6 @@ src/data/templates.json
 src/data/live-previews.json
 # Documentation is prose; tables stay hand-aligned.
 *.md
+
+# rendered Instagram images
+tools/instagram/out/
