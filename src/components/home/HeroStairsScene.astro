@@ -1,0 +1,164 @@
+---
+import { content, type Locale } from '../../i18n/content';
+
+interface Props {
+	locale: Locale;
+}
+
+// Choose, order, production, live: the steps the visitor takes part in, from the work process section.
+const steps = [0, 1, 3, 5].map((index) => content[Astro.props.locale].workProcess.steps[index].title);
+---
+
+<div class="stairs" data-hero-stairs>
+	<ol>
+		{steps.map((step) => (
+			<li>
+				<div class="stair" data-stair>
+					<span>{step}</span>
+				</div>
+				<i class="stair-stop" data-stair-stop></i>
+			</li>
+		))}
+	</ol>
+	<i class="stair-dot" aria-hidden="true" data-stair-dot></i>
+</div>
+
+<style>
+	.stairs {
+		--dot: 46px;
+
+		position: absolute;
+		top: calc(var(--header-height) + 5rem);
+		right: clamp(1.5rem, 4vw, 4rem);
+		bottom: 0;
+		left: 52%;
+	}
+
+	.stairs ol {
+		height: 100%;
+		margin: 0;
+		padding: 0;
+		display: grid;
+		grid-template-columns: repeat(4, minmax(0, 1fr));
+		align-items: end;
+		list-style: none;
+	}
+
+	.stairs li {
+		position: relative;
+		height: 36%;
+		overflow: hidden;
+	}
+
+	.stairs li:nth-child(2) {
+		height: 54%;
+	}
+
+	.stairs li:nth-child(3) {
+		height: 72%;
+	}
+
+	.stairs li:nth-child(4) {
+		height: 90%;
+	}
+
+	.stair {
+		height: 100%;
+		padding: 1.25rem 1.125rem;
+		color: var(--primary-foreground);
+		background: var(--foreground);
+		font-family: var(--font-display);
+		font-size: clamp(1rem, 1.35vw, 1.25rem);
+		font-weight: 600;
+		line-height: 1.25;
+	}
+
+	li:nth-child(2) .stair {
+		background: #1c2740;
+	}
+
+	li:nth-child(3) .stair {
+		color: var(--foreground);
+		background: #ffb58c;
+	}
+
+	/* The last step is the finished website, in the page's own cream. */
+	li:nth-child(4) .stair {
+		color: var(--foreground);
+		background: var(--background);
+		border-radius: 0 40px 0 0;
+	}
+
+	/* Where the dot rests: its centre, on top of each step. */
+	.stair-stop {
+		position: absolute;
+		top: calc(var(--dot) / -2);
+		left: 50%;
+	}
+
+	.stair-dot {
+		position: absolute;
+		top: calc(var(--dot) / -2);
+		left: calc(var(--dot) / -2);
+		width: var(--dot);
+		height: var(--dot);
+		background: var(--card);
+		border-radius: 50%;
+		opacity: 0;
+	}
+
+	/* Below desktop the staircase lies on its side: each step reaches further right. */
+	@media (max-width: 1000px) {
+		.stairs {
+			--dot: 30px;
+
+			position: relative;
+			inset: auto;
+			align-self: start;
+		}
+
+		.stairs ol {
+			height: auto;
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.stairs li,
+		.stairs li:nth-child(n) {
+			width: 70%;
+			height: 66px;
+		}
+
+		.stairs li:nth-child(2) {
+			width: 80%;
+		}
+
+		.stairs li:nth-child(3) {
+			width: 90%;
+		}
+
+		.stairs li:nth-child(4) {
+			width: 100%;
+		}
+
+		.stair {
+			padding: 0 3.75rem 0 1rem;
+			display: flex;
+			align-items: center;
+		}
+
+		li:nth-child(4) .stair {
+			border-radius: 0 0 24px;
+		}
+
+		.stair-dot {
+			background: var(--primary);
+			border: 3px solid var(--card);
+		}
+
+		.stair-stop {
+			top: 50%;
+			right: 1.9rem;
+			left: auto;
+		}
+	}
+</style>

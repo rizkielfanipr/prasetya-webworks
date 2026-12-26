@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 92 92"><rect x="-14" y="-14" width="92" height="92" rx="22" fill="#0F172A"/>
-        <rect width="29" height="29" rx="7" fill="#FF5100"/>
-        <path d="M35 0h14a14.5 14.5 0 0 1 0 29H35Z" fill="#FFFFFF"/>
-        <path d="M0 35h29A29 29 0 0 1 0 64Z" fill="#FF9A62"/>
-        <circle cx="49.5" cy="49.5" r="7" fill="#FF5100"/></svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-14 -14 96 96"><rect x="-14" y="-14" width="96" height="96" rx="23" fill="#0F172A"/><defs><radialGradient id="b" cx=".36" cy=".3" r=".75"><stop stop-color="#FFB48A"/><stop offset=".42" stop-color="#FF5100"/><stop offset="1" stop-color="#B83900"/></radialGradient></defs><path d="M26.95 2.05l4 4A7 7 0 0 1 33 11V26A7 7 0 0 1 26 33H11A7 7 0 0 1 6.05 30.95l-4-4Z" fill="#B83900"/><rect width="29" height="29" rx="7" fill="#FF5100"/><path d="M59.25 4.25l4 4A14.5 14.5 0 0 1 53 33H39l-4-4Z" fill="#B9C2D0"/><path d="M35 0h14a14.5 14.5 0 0 1 0 29H35Z" fill="#FFFFFF"/><path d="M29 35l4 4A29 29 0 0 1 4 68l-4-4Z" fill="#D9641F"/><path d="M0 35h29A29 29 0 0 1 0 64Z" fill="#FF9A62"/><circle cx="52" cy="52" r="9.5" fill="url(#b)"/></svg>

@@ -100,11 +100,13 @@ const t = content[Astro.props.locale].satamu;
 		animation: satamu-bubble-in 0.45s cubic-bezier(0.2, 0.72, 0.2, 1) backwards;
 		transition:
 			opacity 0.25s ease,
-			transform 0.25s ease;
+			transform 0.25s ease,
+			visibility 0.25s;
 	}
 
-	/* Fades out while the footer is on screen so it never covers footer text; the button stays. */
-	.satamu-float[data-near-footer] .satamu-bubble {
+	/* Fades out over the home hero and the footer so it never covers their text; the button stays. */
+	.satamu-float[data-quiet] .satamu-bubble {
+		visibility: hidden;
 		opacity: 0;
 		pointer-events: none;
 		transform: translate3d(0, 8px, 0);

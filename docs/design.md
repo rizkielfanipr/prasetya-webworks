@@ -25,8 +25,8 @@ This document is the source of truth for the website's visual language. It adapt
 
 ## Logo
 
-- Mark "Ubin": four tiles on a 2×2 grid (orange rounded square, navy half disc, soft-orange quarter disc, orange dot) that loosely form a **P**. It stands for a website assembled from blocks and templates; the dot is the finishing touch of a promise kept (*prasetya* means a pledge). The half disc is navy on light backgrounds and white on dark ones.
-- Wordmark: "prasetya" in Raleway Bold and "webworks" in Raleway Medium Italic orange, outlined to paths so the logo does not depend on loaded fonts.
+- Mark "Ubin": four tiles on a 2×2 grid (orange rounded square, navy half disc, soft-orange quarter disc, orange ball) that loosely form a **P**. It stands for a website assembled from blocks and templates; the ball is the finishing touch of a promise kept (*prasetya* means a pledge). The three tiles are simple 3D blocks: a flat face with one darker side towards the bottom right. The ball is the only part with a gradient. The half disc is navy on light backgrounds and white on dark ones. Patterns made from the logo shapes (hero) stay flat.
+- Wordmark: "prasetya" in Figtree Bold and "webworks" in Figtree Medium Italic orange, outlined to paths so the logo does not depend on loaded fonts.
 - Files (all SVG, no raster source needed):
   - `public/images/prasetya-webworks-logo.svg` — navy text, for light backgrounds (`site.logo`).
   - `public/images/prasetya-webworks-logo-white.svg` — white text, for dark backgrounds such as the footer (`site.logoOnDark`).
@@ -55,7 +55,7 @@ Do not introduce a new visual color for ordinary components when a semantic toke
 
 ### Families
 
-- Display and headings: **Raleway**, fallback `sans-serif`.
+- Display and headings: **Figtree**, fallback `sans-serif`.
 - Body, captions and interface labels: **Plus Jakarta Sans**, fallback `sans-serif`.
 
 ### Scale
@@ -73,7 +73,7 @@ Do not introduce a new visual color for ordinary components when a semantic toke
 | Caption | `12px` | 500–700 | 1.33 | 0 |
 | Eyebrow | `12px` | 700 | 1.33 | `1.44px` |
 
-Eyebrows use uppercase orange text. Avoid mixing Raleway and Plus Jakarta Sans within a single heading.
+Eyebrows use uppercase orange text. Avoid mixing Figtree and Plus Jakarta Sans within a single heading.
 
 ## Spacing
 
@@ -184,7 +184,7 @@ Current primitives:
 ## Do
 
 - Use orange for primary calls to action and short visual emphasis.
-- Use Raleway for headings and Plus Jakarta Sans for body/interface copy.
+- Use Figtree for headings and Plus Jakarta Sans for body/interface copy.
 - Use bordered cards with clear spacing and restrained hover movement.
 - Keep content readable and layouts responsive from 320px upward.
 - Preserve visible focus, semantic HTML and sufficient touch targets.
@@ -203,4 +203,4 @@ Current primitives:
 - A complete semantic status-color ramp is not defined.
 - A first-class dark theme is not defined.
 - Complex form error and readonly states need a future design pass.
-- Motion uses the project's existing restrained transitions; the original source did not provide exact easing tokens.
+- Motion uses the project's existing restrained transitions, except the hero scenes (ADR 0017); the original source did not provide exact easing tokens.

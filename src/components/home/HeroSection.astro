@@ -1,7 +1,10 @@
 ---
 import { content, type Locale } from '../../i18n/content';
 import Button from '../ui/Button.astro';
-import { catalogPath, templateCategories, templateCount, templates } from '../../data/templates';
+import HeroFloorScene from './HeroFloorScene.astro';
+import HeroStairsScene from './HeroStairsScene.astro';
+import HeroWallScene from './HeroWallScene.astro';
+import { catalogPath, templateCategories } from '../../data/templates';
 
 interface Props {
 	locale: Locale;
@@ -10,603 +13,441 @@ interface Props {
 const { locale } = Astro.props;
 const all = content[locale];
 const t = all.hero;
-const fill = (text: string) =>
-	text
-		.replace('{price}', all.packages[0].price)
-		.replace('{count}', String(templateCount()))
-		.replace('{categories}', String(templateCategories.length));
+const fill = (text: string) => text.replace('{price}', all.packages[0].price).replace('{categories}', String(templateCategories.length));
 
-// Links and visuals stay in code; the matching texts live in content.ts (hero.slides, same order).
+// Links and scenes stay in code; the matching texts live in content.ts (hero.slides, same order).
 const slideSetup = [
-	{ art: 'mockup', primaryHref: '#contact', secondaryHref: '#templates' },
-	{ art: 'templates', primaryHref: '#templates', secondaryHref: catalogPath(locale) },
-	{ art: 'progress', primaryHref: '#packages', secondaryHref: '#process' },
+	{ theme: 'cream', primaryHref: '#contact', secondaryHref: '#templates' },
+	{ theme: 'navy', primaryHref: '#templates', secondaryHref: catalogPath(locale) },
+	{ theme: 'orange', primaryHref: '#packages', secondaryHref: '#process' },
 ] as const;
+const facts = t.facts.map((fact) => ({ ...fact, value: fill(fact.value) }));
 const slides = t.slides.map((slide, index) => ({ ...slide, ...slideSetup[index] }));
-const total = slides.length;
-const collage = templates.filter((item) => item.thumbnail).slice(0, 3);
-// Steps shown on the progress card: choose, order, production, live (from the work process section).
-const progressSteps = [0, 1, 3, 5].map((index) => all.workProcess.steps[index].title);
 ---
 
-<section class="hero" aria-roledescription="carousel" aria-label={t.label} data-carousel>
+<section class="hero" aria-roledescription="carousel" aria-label={t.label} data-carousel data-slide="0">
 	<div class="hero-slides" data-carousel-live aria-live="off">
 		{slides.map((slide, index) => {
 			const Title = index === 0 ? 'h1' : 'h2';
 			return (
 				<div
-					class:list={['hero-inner hero-slide', { 'is-active': index === 0 }]}
+					class:list={['hero-slide', `hero-${slide.theme}`, { 'is-active': index === 0 }]}
 					role="group"
 					aria-roledescription="slide"
-					aria-label={t.slideLabel.replace('{n}', String(index + 1)).replace('{total}', String(total))}
+					aria-label={t.slideLabel.replace('{n}', String(index + 1)).replace('{total}', String(slides.length))}
 					inert={index !== 0}
 					data-carousel-slide
 				>
-					<div class="hero-content" data-carousel-hold>
-						<p class="hero-eyebrow">{slide.eyebrow}</p>
-						<Title class="hero-title">
-							<span class="hero-title-line">
-								<strong>{fill(slide.lead)}</strong>
-								{slide.connector}
-							</span>
-							<span class="hero-title-line">{slide.secondLine}</span>
-							<span class="hero-title-line">
-								<strong>
-									<em>{slide.emphasis}</em>
-								</strong>
-							</span>
-						</Title>
-						<div class="hero-price">
-							<span class="hero-price-prefix">{slide.prefix}</span>
-							<strong>{fill(slide.value)}</strong>
-							<span class="hero-price-suffix">{slide.suffix}</span>
+					<div class="hero-inner">
+						<div class="hero-copy" data-carousel-hold>
+							<Title class="hero-title">
+								<strong>{slide.lead}</strong>
+								{`${slide.connector} `}
+								<em>
+									<span>{slide.emphasis}</span>
+								</em>
+							</Title>
+							<div class="hero-actions">
+								<Button variant={slide.theme === 'orange' ? 'dark' : 'default'} href={slide.primaryHref}>
+									{slide.primary}
+								</Button>
+								<Button variant="outline" href={slide.secondaryHref}>
+									{slide.secondary}
+								</Button>
+							</div>
 						</div>
-						<div class="hero-actions">
-							<Button class="hero-button" href={slide.primaryHref}>
-								{fill(slide.primary)} <span>↗</span>
-							</Button>
-							<Button class="hero-button" variant="outline" href={slide.secondaryHref}>
-								{/* ↓ scrolls within the page, ↗ opens another page. */}
-								{fill(slide.secondary)} <span>{slide.secondaryHref.startsWith('#') ? '↓' : '↗'}</span>
-							</Button>
-						</div>
-					</div>
-					<div class:list={['hero-art', `hero-art-${slide.art}`]} aria-hidden="true">
-						<div class="hero-art-glow" />
-						{slide.art === 'mockup' && (
-							<picture>
-								<source srcset="/images/hero-browser-mockup.webp" type="image/webp" />
-								<img src="/images/hero-browser-mockup.png" alt="" width="1536" height="1024" fetchpriority="high" />
-							</picture>
-						)}
-						{slide.art === 'templates' && (
-							<div class:list={['art-frame', { 'single-template': collage.length === 1 }]}>
-								{collage.map((item) => (
-									<figure class="collage-card">
-										<span class="collage-bar">
-											<i />
-											<i />
-											<i />
-										</span>
-										<img src={`/images/templates/${item.code}.webp`} alt="" width="640" height="400" loading="lazy" decoding="async" />
-									</figure>
-								))}
+						{slide.theme !== 'cream' && (
+							<div class="hero-scene">
+								{slide.theme === 'navy' && <HeroWallScene />}
+								{slide.theme === 'orange' && <HeroStairsScene locale={locale} />}
 							</div>
 						)}
-						{slide.art === 'progress' && (
-							<div class="art-frame">
-								<div class="progress-card">
-									<div class="progress-head">
-										<strong>{t.progressTitle}</strong>
-										<span>{fill(slide.value)}</span>
-									</div>
-									<ol>
-										{progressSteps.map((step, stepIndex) => (
-											<li class:list={{ done: stepIndex < progressSteps.length - 1 }}>
-												<span class="progress-icon">{stepIndex < progressSteps.length - 1 ? '✓' : ''}</span>
-												{step}
-											</li>
-										))}
-									</ol>
-									<div class="progress-bar">
-										<span />
-									</div>
+						<dl class="hero-facts">
+							{facts.map((fact) => (
+								<div>
+									<dt>{fact.label}</dt>
+									<dd>
+										<strong>{fact.value}</strong>
+										{fact.note}
+									</dd>
 								</div>
-							</div>
-						)}
+							))}
+						</dl>
 					</div>
+					{slide.theme === 'cream' && <HeroFloorScene />}
 				</div>
 			);
 		})}
 	</div>
-	<div class="hero-controls" data-carousel-controls data-carousel-hold>
-		<button class="hero-control" type="button" aria-label={t.previous} data-carousel-prev>
-			←
-		</button>
-		<div class="hero-dots">
-			{slides.map((_, index) => (
-				<button
-					class:list={['hero-dot', { 'is-active': index === 0 }]}
-					type="button"
-					aria-label={t.goTo.replace('{n}', String(index + 1))}
-					aria-current={index === 0 ? 'true' : 'false'}
-					data-carousel-dot
-				/>
-			))}
+	<div class="hero-controls" data-carousel-controls>
+		<div class="hero-panel">
+			<button class="hero-control" type="button" aria-label={t.previous} data-carousel-prev>
+				<svg viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M13 8H3M7 4 3 8l4 4"></path>
+				</svg>
+			</button>
+			<button class="hero-control" type="button" aria-label={t.next} data-carousel-next>
+				<svg viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M3 8h10M9 4l4 4-4 4"></path>
+				</svg>
+			</button>
+			<button
+				class="hero-control"
+				type="button"
+				aria-label={t.pause}
+				data-label-pause={t.pause}
+				data-label-play={t.play}
+				data-carousel-toggle
+			>
+				<svg class="icon-pause" viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M5.5 3.5v9M10.5 3.5v9"></path>
+				</svg>
+				<svg class="icon-play" viewBox="0 0 16 16" aria-hidden="true">
+					<path d="M5 3.5 12 8l-7 4.5Z"></path>
+				</svg>
+			</button>
+			<div class="hero-dots">
+				{slides.map((_, index) => (
+					<button
+						class:list={['hero-dot', { 'is-active': index === 0 }]}
+						type="button"
+						aria-label={t.goTo.replace('{n}', String(index + 1))}
+						aria-current={index === 0 ? 'true' : 'false'}
+						data-carousel-dot
+					></button>
+				))}
+			</div>
 		</div>
-		<button class="hero-control" type="button" aria-label={t.next} data-carousel-next>
-			→
-		</button>
-		<button
-			class="hero-control hero-toggle"
-			type="button"
-			aria-label={t.pause}
-			data-label-pause={t.pause}
-			data-label-play={t.play}
-			data-carousel-toggle
-		>
-			<span class="toggle-pause" aria-hidden="true">
-				❚❚
-			</span>
-			<span class="toggle-play" aria-hidden="true">
-				▶
-			</span>
-		</button>
 	</div>
 </section>
 
 <script>
 	import { initCarousel } from '../../scripts/carousel';
+	import { initHeroFloor } from '../../scripts/hero-floor';
+	import { initHeroStairs } from '../../scripts/hero-stairs';
 
 	const hero = document.querySelector<HTMLElement>('[data-carousel]');
-	if (hero) initCarousel(hero);
+	if (hero) {
+		const floor = initHeroFloor(hero.querySelector<HTMLElement>('[data-hero-floor]')!);
+		const stairs = initHeroStairs(hero.querySelector<HTMLElement>('[data-hero-stairs]')!);
+		// The template wall moves with CSS alone.
+		initCarousel(hero, (index) => {
+			if (index === 0) floor.play();
+			else floor.stop();
+			if (index === 2) stairs();
+		});
+	}
 </script>
 
 <style>
 	.hero {
-		min-height: 720px;
 		position: relative;
 		overflow: hidden;
-		color: var(--foreground);
-		background:
-			radial-gradient(circle at 83% 24%, rgba(255, 81, 0, 0.18), transparent 30%),
-			linear-gradient(135deg, #fffaf4 0%, #fff6ee 54%, #fff1e8 100%);
-	}
-
-	.hero::before,
-	.hero::after {
-		content: '';
-		position: absolute;
-		width: 680px;
-		height: 280px;
-		right: -130px;
-		background: rgba(255, 81, 0, 0.06);
-		border-radius: 50%;
-		transform: rotate(-12deg);
-		pointer-events: none;
-	}
-
-	.hero::before {
-		top: 20px;
-	}
-
-	.hero::after {
-		right: -40px;
-		bottom: 40px;
-		transform: rotate(18deg);
-	}
-
-	.hero-slides {
-		position: relative;
-		z-index: 2;
-		display: grid;
 	}
 
 	/* Slides share one grid cell, so the hero keeps the height of the tallest slide. */
+	.hero-slides {
+		display: grid;
+	}
+
 	.hero-slide {
+		position: relative;
+		isolation: isolate;
 		grid-area: 1 / 1;
-		opacity: 0;
+		min-width: 0;
+		overflow: hidden;
 		visibility: hidden;
-		transform: translate3d(28px, 0, 0);
+		color: var(--hero-text);
 		touch-action: pan-y;
-		transition:
-			opacity 0.6s ease,
-			transform 0.6s cubic-bezier(0.2, 0.72, 0.2, 1),
-			visibility 0s linear 0.6s;
+	}
+
+	/* Large logo shapes, one tone off the background, fading out towards the title. */
+	.hero-slide::before {
+		content: '';
+		position: absolute;
+		z-index: -1;
+		inset: var(--header-height) 0 0;
+		background: var(--hero-pattern);
+		mask:
+			url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M0 100A100 100 0 0 1 100 0V100ZM100 0h50a50 50 0 0 1 0 100h-50ZM100 100h100a100 100 0 0 1-100 100Z'/%3E%3Ccircle cx='50' cy='150' r='26'/%3E%3C/svg%3E")
+				right top / clamp(220px, 27vw, 420px) auto,
+			linear-gradient(to left, #000 25%, var(--hero-pattern-fade) 75%);
+		mask-composite: intersect;
+	}
+
+	.hero-slide.is-leaving {
+		visibility: visible;
 	}
 
 	.hero-slide.is-active {
-		opacity: 1;
+		z-index: 1;
 		visibility: visible;
-		transform: translate3d(0, 0, 0);
-		transition:
-			opacity 0.6s ease,
-			transform 0.6s cubic-bezier(0.2, 0.72, 0.2, 1),
-			visibility 0s;
+	}
+
+	/* A new slide opens from the logo's dot. The first one is simply there. */
+	.has-moved .hero-slide.is-active {
+		animation: hero-open 1s cubic-bezier(0.76, 0, 0.24, 1);
+	}
+
+	/* The three slides take the three colours of the logo tiles. */
+	.hero-navy {
+		--hero-text: var(--background);
+		--hero-soft: #c3c9d6;
+		--hero-line: rgba(255, 250, 244, 0.22);
+		--hero-emphasis: var(--primary);
+		--hero-pattern: #172238;
+		--hero-pattern-fade: rgba(0, 0, 0, 0.45);
+
+		background: radial-gradient(circle at 0 100%, rgba(255, 81, 0, 0.18), transparent 45%) var(--foreground);
+	}
+
+	.hero-orange {
+		--hero-text: var(--foreground);
+		--hero-soft: var(--foreground);
+		--hero-line: rgba(15, 23, 42, 0.28);
+		--hero-emphasis: var(--primary-foreground);
+		--hero-pattern: #f84d00;
+		--hero-pattern-fade: rgba(0, 0, 0, 0.6);
+
+		background: radial-gradient(circle at 100% 0, #ff6e26, transparent 45vw) var(--primary);
 	}
 
 	.hero-inner {
-		position: relative;
-		z-index: 2;
 		width: min(100%, 1440px);
-		min-height: 720px;
+		height: 100%;
+		min-height: min(860px, 100svh);
 		margin: auto;
-		padding: calc(var(--header-height) + 4rem) clamp(1.5rem, 4vw, 4rem) 8.5rem;
+		padding: calc(var(--header-height) + 4rem) clamp(1.5rem, 4vw, 4rem) 10.5rem;
 		display: grid;
-		grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
-		align-items: center;
-		gap: clamp(4rem, 6vw, 7rem);
+		grid-template:
+			'copy scene' auto
+			'facts scene' auto / minmax(0, 0.88fr) minmax(0, 1.12fr);
+		align-content: start;
+		gap: 2.75rem clamp(2.5rem, 5vw, 5.5rem);
 	}
 
-	.hero-content {
-		max-width: 650px;
-		text-align: left;
-		animation: hero-content-in 0.9s cubic-bezier(0.2, 0.72, 0.2, 1) both;
+	.hero-copy {
+		position: relative;
+		grid-area: copy;
 	}
 
-	.hero-eyebrow {
-		display: inline-flex;
-		align-items: center;
-		margin: 0 0 1.1rem;
-		padding: 0.5rem 0.8rem;
-		border: 1px solid rgba(255, 81, 0, 0.2);
-		border-radius: 999px;
-		color: var(--primary);
-		background: rgba(255, 81, 0, 0.08);
-		font-size: clamp(0.68rem, 0.8vw, 0.76rem);
-		font-weight: 700;
-		line-height: 1;
-		letter-spacing: 0.09em;
-		text-transform: uppercase;
+	.hero-scene {
+		grid-area: scene;
+		align-self: center;
+		min-width: 0;
 	}
 
 	.hero-title {
 		margin: 0;
 		font-family: var(--font-display);
-		font-size: clamp(2.5rem, 3.8vw, 3.65rem);
+		font-size: clamp(2.5rem, 4.1vw, 3.75rem);
 		font-weight: 500;
 		letter-spacing: -0.025em;
-		line-height: 1;
+		line-height: 1.04;
 		text-wrap: balance;
 	}
 
-	.hero-title-line {
-		display: block;
-		white-space: nowrap;
-	}
-
 	.hero-title strong {
-		color: var(--foreground);
-		font-weight: 600;
+		font-weight: 700;
 	}
 
-	.hero-title > span:last-child strong {
-		color: var(--primary);
-		text-shadow: none;
-	}
-
+	/* "naik kelas" rises into its line once, on load. The padding keeps descenders inside the mask. */
 	.hero-title em {
-		position: relative;
+		display: block;
+		overflow: hidden;
+		margin-top: 0.02em;
+		padding-bottom: 0.14em;
+		color: var(--hero-emphasis);
+		font-size: 1.42em;
+		line-height: 1.05;
+	}
+
+	.hero-title em span {
 		display: inline-block;
-		padding-bottom: 0.16em;
-		font-weight: inherit;
+		padding-right: 0.08em;
 	}
 
-	/* Hand-drawn underline under the emphasised words. */
-	.hero-title em::after {
-		content: '';
-		position: absolute;
-		left: -3%;
-		bottom: -0.08em;
-		width: 106%;
-		height: 0.22em;
-		background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 18' preserveAspectRatio='none'%3E%3Cpath d='M2 14 Q50 2 98 13' fill='none' stroke='%23FF5100' stroke-width='4' stroke-linecap='round'/%3E%3C/svg%3E")
-			center / 100% 100% no-repeat;
-		pointer-events: none;
+	.is-active .hero-title em span {
+		animation: hero-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.25s backwards;
 	}
 
-	.hero-price {
+	/* The first slide is a poster: the title runs the full width and the floor lies under it. */
+	.hero-cream {
+		--hero-text: var(--foreground);
+		--hero-soft: var(--muted);
+		--hero-line: var(--border);
+		/* One step darker than --primary, to stay readable (3:1) over the pattern. */
+		--hero-emphasis: var(--blue-hover);
+		--hero-pattern: #fff3ea;
+		--hero-pattern-fade: rgba(0, 0, 0, 0.35);
+
 		display: flex;
-		align-items: baseline;
-		gap: clamp(0.55rem, 1vw, 0.9rem);
-		margin-top: 1.55rem;
-		white-space: nowrap;
+		flex-direction: column;
+		background: var(--background);
 	}
 
-	.hero-price-prefix {
-		color: var(--foreground);
-		font-size: clamp(0.7rem, 0.9vw, 0.82rem);
-		font-weight: 700;
-		letter-spacing: 0.14em;
-		text-transform: uppercase;
+	.hero-cream .hero-inner {
+		height: auto;
+		min-height: 0;
+		margin-block: 0;
+		padding-block: calc(var(--header-height) + 3rem) 3rem;
+		grid-template:
+			'title title' auto
+			'actions facts' auto / minmax(0, 1fr) minmax(0, 1.25fr);
+		align-items: center;
 	}
 
-	.hero-price strong {
-		color: var(--foreground);
-		font-family: var(--font-display);
-		font-size: clamp(1.9rem, 3vw, 3rem);
-		font-weight: 700;
-		letter-spacing: -0.04em;
-		line-height: 1;
+	/* Lets the title span both columns while the buttons share a row with the facts. */
+	.hero-cream .hero-copy {
+		display: contents;
 	}
 
-	.hero-price-suffix {
-		color: var(--muted);
-		font-size: clamp(0.7rem, 0.9vw, 0.84rem);
-		font-weight: 600;
-		letter-spacing: 0.02em;
+	.hero-cream .hero-actions {
+		grid-area: actions;
+		margin-top: 0;
+	}
+
+	.hero-cream .hero-facts {
+		padding-top: 0;
+		border-top: 0;
+	}
+
+	.hero-cream .hero-title {
+		grid-area: title;
+		font-size: clamp(2.5rem, 6.3vw, 6rem);
+		letter-spacing: -0.035em;
+	}
+
+	.hero-cream .hero-title em {
+		display: inline-block;
+		margin-top: 0;
+		padding-bottom: 0;
+		/* Masks the rise like overflow does on the other slides, but keeps the text on its baseline. */
+		clip-path: inset(0 -0.1em -0.1em);
+		overflow: visible;
+		font-size: 1em;
+		line-height: inherit;
 	}
 
 	.hero-actions {
-		margin-top: 2.3rem;
+		margin-top: 1.75rem;
 		display: flex;
-		justify-content: flex-start;
-		gap: 0.8rem;
-	}
-
-	.hero-button {
-		min-width: 205px;
-		justify-content: space-between;
-	}
-
-	.hero-button span {
-		transition: transform 0.25s ease;
-	}
-
-	.hero-button:hover span {
-		transform: translate3d(3px, -2px, 0);
-	}
-
-	.hero-art {
-		position: relative;
-		min-width: 0;
-		margin-left: 3%;
-		animation: hero-art-in 1s cubic-bezier(0.2, 0.72, 0.2, 1) 120ms both;
-	}
-
-	.hero-art-glow {
-		position: absolute;
-		inset: 18% 10%;
-		background: radial-gradient(circle closest-side, rgba(255, 81, 0, 0.28), transparent);
-		pointer-events: none;
-	}
-
-	.hero-art img {
-		position: relative;
-		width: min(760px, 112%);
-		height: auto;
-		margin-left: 0;
-		display: block;
-	}
-
-	.art-frame {
-		position: relative;
-		width: min(760px, 112%);
-		aspect-ratio: 3 / 2;
-	}
-
-	.collage-card {
-		position: absolute;
-		width: 60%;
-		margin: 0;
-		overflow: hidden;
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 14px;
-		box-shadow: 0 24px 50px rgba(90, 35, 10, 0.16);
-	}
-
-	.collage-card:nth-child(1) {
-		top: 6%;
-		left: 0;
-		transform: rotate(-5deg);
-	}
-
-	.collage-card:nth-child(2) {
-		top: 0;
-		right: 2%;
-		transform: rotate(4deg);
-	}
-
-	.collage-card:nth-child(3) {
-		bottom: 2%;
-		left: 22%;
-		z-index: 2;
-	}
-
-	.single-template .collage-card {
-		top: 5%;
-		left: 8%;
-		width: 84%;
-		transform: none;
-	}
-
-	.collage-bar {
-		height: 22px;
-		padding: 0 10px;
-		display: flex;
-		align-items: center;
-		gap: 5px;
-		background: var(--muted-surface);
-	}
-
-	.collage-bar i {
-		width: 7px;
-		height: 7px;
-		background: var(--border);
-		border-radius: 50%;
-	}
-
-	.collage-bar i:first-child {
-		background: var(--primary);
-	}
-
-	.collage-card img {
-		width: 100%;
-		height: auto;
-		display: block;
-	}
-
-	.hero-art-progress .art-frame {
-		display: grid;
-		place-items: center;
-	}
-
-	.progress-card {
-		position: relative;
-		width: min(78%, 440px);
-		padding: clamp(1.25rem, 2.4vw, 2rem);
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: var(--radius);
-		box-shadow: 0 24px 50px rgba(90, 35, 10, 0.14);
-	}
-
-	.progress-head {
-		display: flex;
-		align-items: center;
-		justify-content: space-between;
-		gap: 1rem;
-		font-family: var(--font-display);
-	}
-
-	.progress-head strong {
-		font-size: clamp(1rem, 1.4vw, 1.2rem);
-	}
-
-	.progress-head span {
-		padding: 0.35rem 0.7rem;
-		color: var(--primary);
-		background: var(--secondary);
-		border-radius: 8px;
-		font-size: 0.78rem;
-		font-weight: 700;
-	}
-
-	.progress-card ol {
-		margin: 1.4rem 0;
-		padding: 0;
-		display: grid;
-		gap: 0.85rem;
-		list-style: none;
-	}
-
-	.progress-card li {
-		display: flex;
-		align-items: center;
+		flex-wrap: wrap;
 		gap: 0.75rem;
-		color: var(--muted);
-		font-size: clamp(0.82rem, 1vw, 0.92rem);
+	}
+
+	.hero-facts {
+		position: relative;
+		grid-area: facts;
+		margin: 0;
+		padding-top: 1.5rem;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 1.5rem;
+		border-top: 1px solid var(--hero-line);
+	}
+
+	.hero-facts dt {
+		font-size: 0.8125rem;
 		font-weight: 600;
 	}
 
-	.progress-card li.done {
-		color: var(--foreground);
+	.hero-facts dd {
+		margin: 0;
+		color: var(--hero-soft);
+		font-size: 0.8125rem;
+		line-height: 1.5;
 	}
 
-	.progress-icon {
-		width: 26px;
-		height: 26px;
-		flex: 0 0 26px;
-		display: grid;
-		place-items: center;
-		color: var(--primary-foreground);
-		border: 2px dashed rgba(255, 81, 0, 0.45);
-		border-radius: 50%;
-		font-size: 0.72rem;
-	}
-
-	.done .progress-icon {
-		background: var(--primary);
-		border: 0;
-	}
-
-	.progress-bar {
-		height: 8px;
-		overflow: hidden;
-		background: var(--secondary);
-		border-radius: 999px;
-	}
-
-	.progress-bar span {
-		width: 75%;
-		height: 100%;
+	.hero-facts strong {
 		display: block;
-		background: var(--primary);
-		border-radius: inherit;
+		margin-bottom: 0.25rem;
+		color: var(--hero-text);
+		font-size: 1.125rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+		line-height: 1.5;
 	}
 
-	/* Controls sit above the content sheet that overlaps the bottom of the hero. */
+	/* Controls stay put above the content sheet that overlaps the bottom of the hero. */
 	.hero-controls {
 		position: absolute;
-		z-index: 3;
+		z-index: 2;
 		right: 0;
-		bottom: 4.6rem;
+		bottom: calc(54px + 0.625rem);
 		left: 0;
 		width: min(100%, 1440px);
 		margin: auto;
 		padding-inline: clamp(1.5rem, 4vw, 4rem);
 		display: flex;
+		pointer-events: none;
+	}
+
+	/* One surface that reads the same on every slide. */
+	.hero-panel {
+		padding: 6px;
+		display: flex;
 		align-items: center;
-		gap: 0.5rem;
+		background: var(--card);
+		border: 1px solid var(--border);
+		border-radius: 16px;
+		pointer-events: auto;
+	}
+
+	.hero-controls button {
+		cursor: pointer;
 	}
 
 	.hero-control {
-		width: 40px;
-		height: 40px;
+		width: 44px;
+		height: 44px;
+		padding: 0;
 		display: grid;
 		place-items: center;
 		color: var(--foreground);
-		background: var(--card);
-		border: 1px solid var(--border);
-		border-radius: 12px;
-		cursor: pointer;
-		font-size: 0.95rem;
-		transition: border-color 0.2s ease;
-	}
-
-	.hero-control[hidden] {
-		display: none;
+		background: none;
+		border: 0;
+		border-radius: 10px;
+		transition: background-color 0.2s ease;
 	}
 
 	.hero-control:hover {
-		border-color: rgba(255, 81, 0, 0.45);
+		background: var(--secondary);
 	}
 
-	.hero-control:focus-visible,
-	.hero-dot:focus-visible {
-		outline: 2px solid var(--primary);
-		outline-offset: 2px;
-	}
-
-	.hero-toggle {
-		margin-left: 0.35rem;
-		font-size: 0.7rem;
-	}
-
-	.toggle-play,
-	.hero-toggle.is-stopped .toggle-pause {
+	.hero-control[hidden],
+	.icon-play,
+	.is-stopped .icon-pause {
 		display: none;
 	}
 
-	.hero-toggle.is-stopped .toggle-play {
-		display: inline;
+	.is-stopped .icon-play {
+		display: block;
+	}
+
+	.hero-control svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentcolor;
+		stroke-width: 1.75;
+		stroke-linecap: round;
+		stroke-linejoin: round;
 	}
 
 	.hero-dots {
+		margin-left: 0.5rem;
 		display: flex;
-		align-items: center;
 	}
 
-	/* 24px-tall hit area with a thin pill inside; the active pill fills up as the 10s timer. */
+	/* 44px-tall hit area with a thin pill inside; the active pill fills up as the timer. */
 	.hero-dot {
 		position: relative;
-		width: 22px;
-		height: 24px;
+		width: 28px;
+		height: 44px;
 		padding: 0;
 		background: none;
 		border: 0;
-		cursor: pointer;
 		transition: width 0.3s ease;
 	}
 
@@ -614,160 +455,123 @@ const progressSteps = [0, 1, 3, 5].map((index) => all.workProcess.steps[index].t
 	.hero-dot::after {
 		content: '';
 		position: absolute;
-		top: 8px;
-		right: 6px;
-		bottom: 8px;
-		left: 6px;
+		inset: 18px 5px;
 		border-radius: 999px;
 	}
 
 	.hero-dot::before {
-		background: rgba(15, 23, 42, 0.18);
+		background: rgba(15, 23, 42, 0.24);
 	}
 
 	.hero-dot.is-active {
-		width: 56px;
-	}
-
-	.hero-dot.is-active::before {
-		background: rgba(255, 81, 0, 0.2);
+		width: 68px;
 	}
 
 	.hero-dot.is-active::after {
 		background: var(--primary);
 		transform-origin: left center;
-		animation: hero-progress 10s linear forwards;
+		animation: hero-progress 9s linear forwards;
 	}
 
 	.hero.is-paused .hero-dot::after {
 		animation-play-state: paused;
 	}
 
+	@keyframes hero-open {
+		from {
+			clip-path: circle(0 at 72% 50%);
+		}
+		to {
+			clip-path: circle(120% at 72% 50%);
+		}
+	}
+
+	@keyframes hero-rise {
+		from {
+			transform: translateY(105%);
+		}
+	}
+
 	@keyframes hero-progress {
 		from {
 			transform: scaleX(0);
-		}
-		to {
-			transform: scaleX(1);
-		}
-	}
-
-	@keyframes hero-content-in {
-		from {
-			opacity: 0;
-			transform: translate3d(0, 22px, 0);
-		}
-		to {
-			opacity: 1;
-			transform: translate3d(0, 0, 0);
-		}
-	}
-
-	@keyframes hero-art-in {
-		from {
-			opacity: 0;
-			transform: translate3d(32px, 0, 0) scale(0.98);
-		}
-		to {
-			opacity: 1;
-			transform: translate3d(0, 0, 0) scale(1);
 		}
 	}
 
 	@media (max-width: 1000px) {
 		.hero-inner {
-			grid-template-columns: minmax(0, 0.96fr) minmax(0, 1.04fr);
-			gap: 2.75rem;
+			min-height: auto;
+			grid-template: 'copy' auto 'scene' 1fr 'facts' auto / minmax(0, 1fr);
+			align-content: stretch;
+			gap: 2.5rem;
 		}
+
 		.hero-title {
-			font-size: clamp(2.15rem, 4.6vw, 2.85rem);
+			font-size: clamp(2.25rem, 7vw, 3.5rem);
 		}
-		.hero-art img {
-			width: 112%;
-			margin-left: 0;
+
+		.hero-cream .hero-inner {
+			grid-template: 'title' auto 'actions' auto 'facts' auto / minmax(0, 1fr);
+			gap: 1.75rem;
 		}
-		.art-frame {
-			width: 112%;
+
+		.hero-cream .hero-facts {
+			padding-top: 1.5rem;
+			border-top: 1px solid var(--hero-line);
 		}
 	}
 
 	@media (max-width: 800px) {
-		.hero {
-			min-height: auto;
-		}
 		.hero-inner {
-			min-height: auto;
-			padding-top: calc(var(--header-height) + 4rem);
-			padding-bottom: 7.5rem;
-			grid-template-columns: 1fr;
-			gap: 3.5rem;
+			padding-top: calc(var(--header-height) + 3.5rem);
+			padding-bottom: 8rem;
 		}
-		.hero-content {
-			max-width: 700px;
+
+		.hero-cream .hero-inner {
+			padding-block: calc(var(--header-height) + 2.5rem) 2.25rem;
 		}
-		.hero-title {
-			font-size: clamp(2.1rem, 7vw, 3.25rem);
-		}
-		.hero-actions {
-			flex-wrap: wrap;
-		}
-		.hero-art {
-			width: min(100%, 700px);
-			margin: 0 auto;
-		}
-		.hero-art img {
-			width: 108%;
-			margin-left: -4%;
-		}
-		.art-frame {
-			width: 100%;
-		}
+
 		.hero-controls {
-			bottom: 3rem;
-			justify-content: center;
+			bottom: calc(30px + 0.75rem);
 		}
 	}
 
 	@media (max-width: 560px) {
-		.hero-title {
-			font-size: clamp(1.5rem, 6.6vw, 1.9rem);
+		.hero-inner {
+			padding-bottom: 7rem;
+			gap: 1.75rem;
 		}
+
+		.hero-cream .hero-title {
+			font-size: clamp(2.5rem, 13vw, 4rem);
+		}
+
 		.hero-actions {
 			flex-direction: column;
-			align-items: stretch;
 		}
-		.hero-price {
-			align-items: flex-start;
-			flex-wrap: wrap;
-			gap: 0.4rem 0.65rem;
-			white-space: normal;
+
+		.hero-facts {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 1rem;
 		}
-		.hero-price-suffix {
-			flex-basis: 100%;
-		}
-		.hero-button {
-			width: 100%;
-			justify-content: center;
-			gap: 0.75rem;
-		}
-		.hero-art img {
-			width: 110%;
-			margin-left: -5%;
+
+		.hero-facts div {
+			display: grid;
+			grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+			gap: 1rem;
 		}
 	}
 
 	@media (prefers-reduced-motion: reduce) {
-		.hero-content,
-		.hero-art,
-		.hero-button span,
-		.hero-slide,
-		.hero-dot {
-			animation: none !important;
-			transition: none !important;
-		}
-		/* No timer animation means no automatic rotation; the active pill is shown full. */
+		.has-moved .hero-slide.is-active,
+		.is-active .hero-title em span,
 		.hero-dot.is-active::after {
 			animation: none;
+		}
+
+		.hero-control,
+		.hero-dot {
+			transition: none;
 		}
 	}
 </style>

@@ -1,0 +1,142 @@
+---
+// Tegel pattern: 2×2 blocks of quarter discs (a full circle) alternate with blocks of the other logo shapes.
+const circle = [
+	{ shape: 'quarter', turn: 180, tone: 'peach' },
+	{ shape: 'quarter', turn: 270, tone: 'navy' },
+	{ shape: 'quarter', turn: 90, tone: 'navy' },
+	{ shape: 'quarter', turn: 0, tone: 'peach' },
+];
+const mixed = [
+	{ shape: 'half', turn: 0, tone: 'ink' },
+	{ shape: 'dot', turn: 0, tone: 'orange' },
+	{ shape: 'dot', turn: 0, tone: 'cream' },
+	{ shape: 'square', turn: 0, tone: 'peach' },
+];
+// More rows than any screen shows: the floor crops them to the space left under the title.
+const ROWS = 7;
+const COLUMNS = 12;
+const tiles = Array.from({ length: ROWS * COLUMNS }, (_, index) => {
+	const row = Math.floor(index / COLUMNS);
+	const column = index % COLUMNS;
+	const block = (Math.floor(row / 2) + Math.floor(column / 2)) % 2 === 0 ? circle : mixed;
+	return { ...block[(row % 2) * 2 + (column % 2)], row, column };
+});
+---
+
+<div class="floor" aria-hidden="true" data-hero-floor>
+	{/* Hides the floor before first paint, so laying it does not start with a flash. */}
+	<script is:inline>
+		if (!matchMedia('(prefers-reduced-motion: reduce)').matches) document.currentScript.parentElement.dataset.motion = 'pending';
+	</script>
+	<div class="floor-tiles">
+		{tiles.map((tile) => (
+			<div
+				class:list={['tile', `tone-${tile.tone}`, { 'tile-wide': tile.column >= 6 }]}
+				data-floor-tile
+				data-row={tile.row}
+				data-column={tile.column}
+			>
+				<i class={`shape-${tile.shape}`} style={tile.turn ? `rotate: ${tile.turn}deg` : undefined}></i>
+			</div>
+		))}
+	</div>
+</div>
+
+<style>
+	.floor {
+		position: relative;
+		min-height: 300px;
+		flex: 1;
+		overflow: hidden;
+		background: var(--accent);
+	}
+
+	.floor-tiles {
+		position: absolute;
+		inset: 0 0 auto;
+		display: grid;
+		grid-template-columns: repeat(12, minmax(0, 1fr));
+	}
+
+	.tile {
+		position: relative;
+		aspect-ratio: 1;
+		overflow: hidden;
+	}
+
+	.tile i {
+		position: absolute;
+		inset: 0;
+		background: var(--shape);
+	}
+
+	.shape-quarter {
+		border-radius: 0 0 100%;
+	}
+
+	.shape-half {
+		border-radius: 0 50% 50% 0;
+	}
+
+	.tile .shape-square {
+		inset: 14%;
+		border-radius: 24%;
+	}
+
+	.tile .shape-dot {
+		inset: 26%;
+		border-radius: 50%;
+	}
+
+	.tone-peach {
+		--shape: var(--primary);
+
+		background: var(--accent);
+	}
+
+	.tone-navy {
+		--shape: var(--foreground);
+
+		background: var(--accent);
+	}
+
+	.tone-ink {
+		--shape: #ff9a62;
+
+		background: var(--foreground);
+	}
+
+	.tone-orange {
+		--shape: var(--background);
+
+		background: var(--primary);
+	}
+
+	.tone-cream {
+		--shape: var(--primary);
+
+		background: var(--card);
+	}
+
+	.floor[data-motion='pending'] .floor-tiles {
+		opacity: 0;
+		/* Shows the floor anyway if the script never arrives. */
+		animation: floor-failsafe 0s 4s forwards;
+	}
+
+	@keyframes floor-failsafe {
+		to {
+			opacity: 1;
+		}
+	}
+
+	@media (max-width: 800px) {
+		.floor-tiles {
+			grid-template-columns: repeat(6, minmax(0, 1fr));
+		}
+
+		.tile-wide {
+			display: none;
+		}
+	}
+</style>

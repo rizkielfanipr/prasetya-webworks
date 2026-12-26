@@ -2,7 +2,7 @@
 /** Astro-native shadcn Button primitive: source-owned, token-driven, and zero client JS. */
 interface Props {
 	href?: string;
-	variant?: 'default' | 'outline' | 'ghost';
+	variant?: 'default' | 'outline' | 'ghost' | 'dark';
 	size?: 'default' | 'sm';
 	type?: 'button' | 'submit' | 'reset';
 	class?: string;
@@ -64,6 +64,18 @@ const classes = ['cn-button', `cn-button--${variant}`, `cn-button--${size}`, cla
 	.cn-button--ghost:hover {
 		background: var(--secondary);
 		border-color: rgba(255, 81, 0, 0.45);
+	}
+
+	/* Primary action on an orange surface. */
+	.cn-button--dark {
+		background: var(--foreground);
+		border-color: var(--foreground);
+		box-shadow: none;
+	}
+
+	.cn-button--dark:hover {
+		background: #1e293b;
+		border-color: #1e293b;
 	}
 
 	.cn-button--ghost {

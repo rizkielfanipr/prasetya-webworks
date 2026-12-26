@@ -20,6 +20,8 @@ Setiap ADR mencatat **satu** keputusan teknis: konteks, keputusan, dan konsekuen
 | [0014](0014-static-site-on-vps.md) | Website dilayani dari VPS Prasetya Platform | Accepted |
 | [0015](0015-order-configurator.md) | Konfigurator pesanan dengan konfirmasi WhatsApp | Accepted |
 | [0016](0016-owned-template-pipeline.md) | Template milik sendiri diterbitkan dari repo private | Accepted |
+| [0017](0017-hero-three-scenes.md) | Hero tiga adegan dari bentuk logo, dengan GSAP | Accepted |
+| [0018](0018-figtree-headings.md) | Figtree untuk judul dan logo 3D | Accepted |
 
 ## Menulis ADR baru
 

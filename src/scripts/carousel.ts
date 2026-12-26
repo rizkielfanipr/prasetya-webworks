@@ -4,8 +4,9 @@ import { prefersReducedMotion } from './motion';
  * Rotating carousel for `[data-carousel]`. The active dot's CSS progress animation is the timer:
  * when it ends the next slide shows, and pausing the animation (hover, focus, hidden tab, pause button)
  * pauses the rotation. With reduced motion the animation is off, so slides only change on request.
+ * `onShow` runs for every slide that comes up, including the first.
  */
-export function initCarousel(root: HTMLElement) {
+export function initCarousel(root: HTMLElement, onShow?: (index: number) => void) {
 	const slides = Array.from(root.querySelectorAll<HTMLElement>('[data-carousel-slide]'));
 	const dots = Array.from(root.querySelectorAll<HTMLButtonElement>('[data-carousel-dot]'));
 	const toggle = root.querySelector<HTMLButtonElement>('[data-carousel-toggle]');
@@ -22,10 +23,15 @@ export function initCarousel(root: HTMLElement) {
 	};
 
 	function show(index: number, fromUser = false) {
+		const previous = current;
 		current = (index + slides.length) % slides.length;
+		if (previous !== current) root.classList.add('has-moved');
+		root.dataset.slide = String(current);
 		slides.forEach((slide, i) => {
 			const active = i === current;
 			slide.classList.toggle('is-active', active);
+			// Stays visible underneath while the new slide covers it.
+			slide.classList.toggle('is-leaving', i === previous && previous !== current);
 			slide.inert = !active;
 		});
 		dots.forEach((dot, i) => {
@@ -37,6 +43,7 @@ export function initCarousel(root: HTMLElement) {
 		dots[current]?.classList.add('is-active');
 		// Announce only changes the visitor asked for, not automatic ones.
 		live?.setAttribute('aria-live', fromUser ? 'polite' : 'off');
+		onShow?.(current);
 	}
 
 	dots.forEach((dot, index) => {
@@ -48,7 +55,7 @@ export function initCarousel(root: HTMLElement) {
 
 	toggle?.addEventListener('click', () => {
 		stopped = !stopped;
-		toggle.classList.toggle('is-stopped', stopped);
+		root.classList.toggle('is-stopped', stopped);
 		toggle.setAttribute('aria-label', (stopped ? toggle.dataset.labelPlay : toggle.dataset.labelPause) ?? '');
 		sync();
 	});
@@ -63,6 +70,7 @@ export function initCarousel(root: HTMLElement) {
 		if (!root.contains(event.relatedTarget as Node | null)) hold('focus', false);
 	});
 	document.addEventListener('visibilitychange', () => hold('hidden', document.hidden));
+	new IntersectionObserver(([entry]) => hold('offscreen', !entry.isIntersecting)).observe(root);
 
 	root.addEventListener('keydown', (event) => {
 		if (!(event.target as HTMLElement).closest('[data-carousel-controls]')) return;

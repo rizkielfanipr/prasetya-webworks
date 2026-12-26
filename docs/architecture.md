@@ -33,8 +33,10 @@ src/
 │   ├── motion.ts                 prefersReducedMotion(), onScrollFrame()
 │   ├── scroll-reveal.ts          initScrollReveal(): animasi muncul saat di-scroll
 │   ├── template-search.ts        initTemplateSearch(): pencarian di seluruh katalog dari /templates/search.json
-│   ├── carousel.ts               initCarousel(): carousel hero (10 detik per slide, panah, titik, swipe, keyboard, jeda)
-│   ├── satamu-float.ts           initSatamuFloat(): balon ajakan Satamu (muncul tertunda, bisa ditutup per sesi, hilang saat footer terlihat)
+│   ├── carousel.ts               initCarousel(): carousel hero (9 detik per slide, panah, titik, swipe, keyboard, jeda)
+│   ├── hero-floor.ts             initHeroFloor(): slide 1, lantai tegel yang polanya berputar pelan (GSAP)
+│   ├── hero-stairs.ts            initHeroStairs(): slide 3, titik logo menaiki tangga proses (GSAP)
+│   ├── satamu-float.ts           initSatamuFloat(): balon ajakan Satamu (muncul tertunda, bisa ditutup per sesi, tersembunyi saat hero home atau footer terlihat)
 │   ├── whatsapp.ts               whatsappUrl() / openWhatsApp(): tautan dan pembuka chat WhatsApp bisnis dengan pesan siap kirim
 │   ├── order-pricing.ts          Harga, validasi input dan draft pesanan tanpa DOM (diuji order-pricing.test.ts, `npm test`)
 │   ├── order-message.ts          orderMessage(): teks pesan WhatsApp pesanan
@@ -55,7 +57,10 @@ src/
 │   │   └── Pagination.astro      Navigasi halaman bernomor
 │   ├── home/                     Halaman home, satu file per section
 │   │   ├── HomePage.astro        Menyusun semua section + animasi reveal
-│   │   ├── HeroSection.astro     Carousel 3 slide; teks di hero.slides (content.ts), link dan visual di slideSetup
+│   │   ├── HeroSection.astro     Carousel 3 slide: teks di hero.slides (content.ts), link dan tema di slideSetup; tiga fakta tampil di semua slide
+│   │   ├── HeroFloorScene.astro  Visual slide 1: lantai tegel dari bentuk logo, hiasan saja
+│   │   ├── HeroWallScene.astro   Visual slide 2: dinding template bergerak (CSS saja)
+│   │   ├── HeroStairsScene.astro Visual slide 3: tangga langkah pemesanan
 │   │   ├── PartnersSection.astro (disembunyikan, lihat flag showPartners)
 │   │   ├── WhyUsSection.astro    "Kenapa Memilih Kami?" (#why-us), di antara Template dan Cara Kerja
 │   │   ├── PricingSection.astro

@@ -4,8 +4,8 @@ const DISMISSED = 'satamu-float-dismissed';
 
 /**
  * Satamu prompt above the WhatsApp button: the speech bubble appears after a short delay and can be
- * closed; once closed it stays hidden for the rest of the browser session. While the footer is on screen the
- * bubble fades out (`data-near-footer`) so it never covers footer text. The Satamu icon always stays.
+ * closed; once closed it stays hidden for the rest of the browser session. While the home hero or the footer is on
+ * screen the bubble is faded out (`data-quiet`) so it never covers their text. The Satamu icon always stays.
  */
 export function initSatamuFloat(root: HTMLElement) {
 	const bubble = root.querySelector<HTMLElement>('[data-satamu-bubble]');
@@ -21,9 +21,13 @@ export function initSatamuFloat(root: HTMLElement) {
 
 	window.setTimeout(() => (bubble.hidden = false), prefersReducedMotion() ? 0 : 1200);
 
-	const footer = document.querySelector('footer');
-	if (footer && 'IntersectionObserver' in window) {
-		new IntersectionObserver(([entry]) => root.toggleAttribute('data-near-footer', entry.isIntersecting)).observe(footer);
+	if ('IntersectionObserver' in window) {
+		const onScreen = new Set<Element>();
+		const observer = new IntersectionObserver((entries) => {
+			entries.forEach((entry) => (entry.isIntersecting ? onScreen.add(entry.target) : onScreen.delete(entry.target)));
+			root.toggleAttribute('data-quiet', onScreen.size > 0);
+		});
+		document.querySelectorAll('[data-carousel], footer').forEach((area) => observer.observe(area));
 	}
 
 	root.querySelector('[data-satamu-close]')?.addEventListener('click', () => {

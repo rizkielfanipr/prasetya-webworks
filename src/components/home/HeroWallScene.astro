@@ -1,0 +1,103 @@
+---
+import { interleaveByCategory, livePreviewUrl, templates } from '../../data/templates';
+
+// Three columns of real templates from every category. Each column is listed twice so its loop has no visible end.
+const picks = interleaveByCategory(templates.filter((item) => item.thumbnail && livePreviewUrl(item))).slice(0, 24);
+const columns = [0, 1, 2].map((column) => picks.filter((_, index) => index % 3 === column));
+---
+
+<div class="wall" aria-hidden="true">
+	<div class="wall-tilt">
+		{columns.map((items) => (
+			<div class="wall-column">
+				{[...items, ...items].map((item) => (
+					<img
+						src={`/images/templates/${item.code}.webp`}
+						alt=""
+						width="640"
+						height="400"
+						loading="lazy"
+						decoding="async"
+						fetchpriority="low"
+					/>
+				))}
+			</div>
+		))}
+	</div>
+</div>
+
+<style>
+	.wall {
+		position: absolute;
+		inset: 0 0 0 50%;
+		overflow: hidden;
+	}
+
+	.wall-tilt {
+		position: absolute;
+		top: -22%;
+		right: -24%;
+		left: 16%;
+		display: grid;
+		grid-template-columns: repeat(3, minmax(0, 1fr));
+		gap: 18px;
+		transform: rotate(9deg);
+	}
+
+	/* The gap below each picture is a margin, so half the column is exactly one round of the loop. */
+	.wall-column {
+		animation: wall-drift 48s linear infinite;
+	}
+
+	.wall-column:nth-child(2) {
+		animation-direction: reverse;
+		animation-duration: 60s;
+	}
+
+	.wall-column img {
+		width: 100%;
+		height: auto;
+		margin-bottom: 18px;
+		display: block;
+		border-radius: 10px;
+	}
+
+	/* Rest while another slide is up, or when the visitor pauses the hero. */
+	:global(.hero-slide:not(.is-active)) .wall-column,
+	:global(.hero.is-stopped) .wall-column {
+		animation-play-state: paused;
+	}
+
+	@keyframes wall-drift {
+		to {
+			transform: translateY(-50%);
+		}
+	}
+
+	@media (max-width: 1000px) {
+		.wall {
+			position: relative;
+			inset: auto;
+			height: clamp(240px, 52vw, 460px);
+			margin-inline: calc(-1 * clamp(1.5rem, 4vw, 4rem));
+		}
+
+		.wall-tilt {
+			top: -30%;
+			right: -12%;
+			left: -12%;
+			gap: 10px;
+		}
+
+		.wall-column img {
+			margin-bottom: 10px;
+			border-radius: 6px;
+		}
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.wall-column {
+			animation: none;
+		}
+	}
+</style>
