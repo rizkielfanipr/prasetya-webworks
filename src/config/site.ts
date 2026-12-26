@@ -11,13 +11,8 @@ export const site = {
 	ogImage: '/images/og-image.png',
 	/** Square raster logo for structured data; Google does not use the SVG wordmark there. */
 	logoSquare: '/favicon.png',
-	/** Social profiles shown in the footer, in this order. Placeholders: replace with the real profile URLs before deploying. */
-	social: [
-		{ network: 'Instagram', icon: 'fa-instagram', url: 'https://www.instagram.com/' },
-		{ network: 'TikTok', icon: 'fa-tiktok', url: 'https://www.tiktok.com/' },
-		{ network: 'Facebook', icon: 'fa-facebook-f', url: 'https://www.facebook.com/' },
-		{ network: 'LinkedIn', icon: 'fa-linkedin-in', url: 'https://www.linkedin.com/' },
-	],
+	/** Social profiles shown in the footer, in this order. Add a network only once its account exists (TikTok: fa-tiktok, Facebook: fa-facebook-f, LinkedIn: fa-linkedin-in). */
+	social: [{ network: 'Instagram', icon: 'fa-instagram', url: 'https://www.instagram.com/prasetyawebworks/' }],
 	/** Satamu, the digital invitation brand, promoted by the floating button above WhatsApp. `promoted: false` hides it while Satamu is closed. */
 	satamu: { promoted: false as boolean, url: 'https://satamu.prasetyawebworks.id', mark: '/images/satamu-mark.svg' },
 	/** WordPress Multisite that hosts the live template demos (see docs/wordpress-preview.md). */

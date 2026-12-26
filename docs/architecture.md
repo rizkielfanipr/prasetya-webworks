@@ -171,7 +171,7 @@ Lihat [ADR 0015](decisions/0015-order-configurator.md).
 
 ## Utang teknis yang diketahui
 
-- URL di `site.social` masih placeholder dan harus diganti dengan profil asli.
+- `site.social` baru berisi Instagram. Tambahkan jaringan lain setelah akunnya ada.
 - Sinkronisasi katalog lintas repo memakai write deploy key khusus Webworks; rotasi dan pencabutannya masih merupakan proses manual.
 - Tes otomatis mencakup aturan harga dan pipeline template, sedangkan regresi tampilan tetap diperiksa dengan screenshot.
 
