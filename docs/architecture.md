@@ -14,7 +14,7 @@ Developer ───────────────────────�
                             └─ satamu/                        ← website Satamu (repo sendiri)
 
 Pengunjung ──► prasetyawebworks.id ─────────────► website Astro (HTML statis)
-           └─► preview.prasetyawebworks.web.id ─► demo template WordPress Multisite
+           └─► preview.prasetyawebworks.id ─► demo template WordPress Multisite
 ```
 
 - **Website utama** sepenuhnya statis: tidak ada server Node atau database. Semua halaman dibuat saat build.

@@ -21,7 +21,7 @@ export const site = {
 	/** Satamu, the digital invitation brand, promoted by the floating button above WhatsApp. `promoted: false` hides it while Satamu is closed. */
 	satamu: { promoted: false as boolean, url: 'https://satamu.prasetyawebworks.id', mark: '/images/satamu-mark.svg' },
 	/** WordPress Multisite that hosts the live template demos (see docs/wordpress-preview.md). */
-	previewBaseUrl: 'https://preview.prasetyawebworks.web.id',
+	previewBaseUrl: 'https://preview.prasetyawebworks.id',
 	/**
 	 * Bar above the header on home and catalog pages: 'consult', 'promo' or 'speed' (copy in content.ts `announcement`), or null for none.
 	 * 'promo' needs promoUntil (YYYY-MM-DD, last day of the promo) and hides itself after that day.

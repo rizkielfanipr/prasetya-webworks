@@ -3,7 +3,7 @@
 Website company profile dan katalog template untuk **Prasetya Webworks**, jasa pembuatan website untuk bisnis, brand, dan organisasi.
 
 - **Produksi:** https://prasetyawebworks.id (ID) · https://prasetyawebworks.id/en/ (EN)
-- **Live preview template (WordPress):** https://preview.prasetyawebworks.web.id
+- **Live preview template (WordPress):** https://preview.prasetyawebworks.id
 - **Repo:** https://github.com/rizkielfanipr/prasetya-webworks
 
 ## Tech stack

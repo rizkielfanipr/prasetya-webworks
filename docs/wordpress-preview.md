@@ -1,6 +1,6 @@
 # WordPress Preview
 
-Live preview berjalan di WordPress Multisite mode subdirectory pada `https://preview.prasetyawebworks.web.id`. Template katalog memakai URL `/template-<kode>/`, misalnya `/template-0219/`.
+Live preview berjalan di WordPress Multisite mode subdirectory pada `https://preview.prasetyawebworks.id`. Template katalog memakai URL `/template-<kode>/`, misalnya `/template-0219/`.
 
 ## Konfigurasi produksi
 
