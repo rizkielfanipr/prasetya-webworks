@@ -165,6 +165,7 @@ Lihat [ADR 0015](decisions/0015-order-configurator.md).
 |---|---|---|
 | `showPartners` | `src/components/home/HomePage.astro` | Section "mitra" dan link menu "Mitra". Saat ini `false` karena belum ada logo klien asli |
 | `showTestimonials` | `src/components/home/HomePage.astro` | Section testimoni (setelah Cara Kerja). Saat ini `false` karena belum ada klien; isi `testimonials` di `content.ts` masih contoh. Saat dinyalakan, samakan dulu headingnya dengan `SectionIntro layout="split"` |
+| `satamu.promoted` | `src/config/site.ts` | Tombol dan balon Satamu di atas tombol WhatsApp. Saat ini `false` karena website Satamu ditutup selama pengembangan |
 | `previewSize` | `src/components/home/TemplatesSection.astro` | Jumlah template per tab di home (6) |
 | `CATALOG_PAGE_SIZE` | `src/data/templates.ts` | Jumlah template per halaman katalog (12) |
 
