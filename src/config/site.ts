@@ -1,7 +1,7 @@
 /** Site-wide constants. Change them here instead of searching the components. */
 export const site = {
 	name: 'Prasetya Webworks',
-	email: 'hello@prasetyawebworks.com',
+	email: 'hello@prasetyawebworks.id',
 	/** WhatsApp number that receives orders and questions, international format without "+". */
 	whatsapp: '628995449805',
 	/** Logo for light backgrounds, and the white-text version for dark ones (see docs/design.md). */
